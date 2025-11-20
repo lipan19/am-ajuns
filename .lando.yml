@@ -19,6 +19,8 @@ services:
         JWT_PUBLIC_KEY: /app/backend/config/jwt/public.pem
         JWT_PASSPHRASE: changeme
         CORS_ALLOW_ORIGIN: ^https?://(localhost|.*\.lndo\.site)(:[0-9]+)?$
+        FRONTEND_URL: http://node.amajuns.lndo.site:5173
+        MAILER_DSN: smtp://mailhog:1025
     build_as_root:
       - apt-get update -y
       - apt-get install -y libpq-dev

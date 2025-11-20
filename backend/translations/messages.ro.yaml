@@ -1,0 +1,10 @@
+email:
+  password_reset:
+    subject: 'Cerere Resetare Parolă - Am Ajuns'
+    greeting: 'Bună %name%!'
+    intro: 'Ai solicitat resetarea parolei. Dă click pe butonul de mai jos pentru a o reseta:'
+    button: 'Resetează Parola'
+    expiry: 'Acest link va expira în 30 de minute.'
+    ignore: 'Dacă nu ai solicitat resetarea parolei, te rugăm să ignori acest email.'
+    footer: 'Am Ajuns - Sistem de Notificare pentru Ridicarea Copiilor'
+

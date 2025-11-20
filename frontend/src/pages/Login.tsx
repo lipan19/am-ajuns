@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import {
   Container,
   Box,
@@ -18,10 +18,21 @@ const Login: React.FC = () => {
   const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Check for success message from navigation state (e.g., after password reset)
+    if (location.state?.message) {
+      setSuccess(location.state.message);
+      // Clear the message from state
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +77,12 @@ const Login: React.FC = () => {
             {t('auth.loginTitle')}
           </Typography>
 
+          {success && (
+            <Alert severity="success" sx={{ mb: 2 }}>
+              {success}
+            </Alert>
+          )}
+
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
@@ -106,6 +123,11 @@ const Login: React.FC = () => {
             >
               {loading ? t('common.loading') : t('auth.loginButton')}
             </Button>
+            <Box sx={{ textAlign: 'center', mb: 2 }}>
+              <Link component={RouterLink} to="/forgot-password" variant="body2">
+                {t('auth.forgotPassword')}
+              </Link>
+            </Box>
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="body2">
                 {t('auth.noAccount')}{' '}

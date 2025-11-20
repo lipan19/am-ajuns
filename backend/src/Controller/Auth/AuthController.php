@@ -2,10 +2,15 @@
 
 namespace App\Controller\Auth;
 
+use App\DTO\Auth\ForgotPasswordRequest;
 use App\DTO\Auth\LoginRequest;
 use App\DTO\Auth\RegisterRequest;
+use App\DTO\Auth\ResetPasswordRequest;
+use App\Entity\PasswordResetToken;
 use App\Entity\User;
+use App\Repository\PasswordResetTokenRepository;
 use App\Repository\UserRepository;
+use App\Service\EmailService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,6 +32,8 @@ class AuthController extends AbstractController
         private SerializerInterface $serializer,
         private UserRepository $userRepository,
         private JWTTokenManagerInterface $jwtManager,
+        private PasswordResetTokenRepository $passwordResetTokenRepository,
+        private EmailService $emailService,
     ) {
     }
 
@@ -235,5 +242,129 @@ class AuthController extends AbstractController
             'success' => true,
             'message' => 'Logged out successfully',
         ]);
+    }
+
+    #[Route('/forgot-password', name: 'forgot_password', methods: ['POST'])]
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        try {
+            /** @var ForgotPasswordRequest $forgotPasswordRequest */
+            $forgotPasswordRequest = $this->serializer->deserialize(
+                $request->getContent(),
+                ForgotPasswordRequest::class,
+                'json'
+            );
+
+            // Validate the DTO
+            $errors = $this->validator->validate($forgotPasswordRequest);
+            if (count($errors) > 0) {
+                $errorMessages = [];
+                foreach ($errors as $error) {
+                    $errorMessages[$error->getPropertyPath()] = $error->getMessage();
+                }
+
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $errorMessages,
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            // Find user by email
+            $user = $this->userRepository->findOneByEmail($forgotPasswordRequest->email);
+            
+            // Always return success to prevent email enumeration
+            if (!$user) {
+                return $this->json([
+                    'success' => true,
+                    'message' => 'If an account exists with that email, a password reset link has been sent.',
+                ]);
+            }
+
+            // Delete any existing tokens for this user
+            $this->passwordResetTokenRepository->deleteUserTokens($user);
+
+            // Create new reset token
+            $resetToken = new PasswordResetToken();
+            $resetToken->setUser($user);
+
+            $this->entityManager->persist($resetToken);
+            $this->entityManager->flush();
+
+            // Send email
+            $this->emailService->sendPasswordResetEmail($resetToken);
+
+            return $this->json([
+                'success' => true,
+                'message' => 'If an account exists with that email, a password reset link has been sent.',
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Failed to process password reset request: ' . $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    #[Route('/reset-password', name: 'reset_password', methods: ['POST'])]
+    public function resetPassword(Request $request): JsonResponse
+    {
+        try {
+            /** @var ResetPasswordRequest $resetPasswordRequest */
+            $resetPasswordRequest = $this->serializer->deserialize(
+                $request->getContent(),
+                ResetPasswordRequest::class,
+                'json'
+            );
+
+            // Validate the DTO
+            $errors = $this->validator->validate($resetPasswordRequest);
+            if (count($errors) > 0) {
+                $errorMessages = [];
+                foreach ($errors as $error) {
+                    $errorMessages[$error->getPropertyPath()] = $error->getMessage();
+                }
+
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $errorMessages,
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            // Find and validate token
+            $resetToken = $this->passwordResetTokenRepository->findValidToken($resetPasswordRequest->token);
+            
+            if (!$resetToken) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired reset token',
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            // Get user and update password
+            $user = $resetToken->getUser();
+            $hashedPassword = $this->passwordHasher->hashPassword(
+                $user,
+                $resetPasswordRequest->password
+            );
+            $user->setPassword($hashedPassword);
+
+            // Delete the token (one-time use)
+            $this->entityManager->remove($resetToken);
+            $this->entityManager->flush();
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Password has been reset successfully. You can now login with your new password.',
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Failed to reset password: ' . $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }
