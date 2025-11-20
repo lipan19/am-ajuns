@@ -143,10 +143,10 @@ class AuthController extends AbstractController
 
             // Additional security check: prevent ADMIN role registration
             if ($registerRequest->role === 'ROLE_ADMIN' ||
-                !in_array($registerRequest->role, ['ROLE_PARENT', 'ROLE_STAFF'])) {
+                !in_array($registerRequest->role, ['ROLE_PARENT', 'ROLE_STAFF', 'ROLE_ORGANIZATION_ADMIN'])) {
                 return $this->json([
                     'success' => false,
-                    'message' => 'Invalid role. Only PARENT and STAFF roles can be registered.',
+                    'message' => 'Invalid role. Only PARENT, STAFF and ORGANIZATION_ADMIN roles can be registered.',
                 ], Response::HTTP_FORBIDDEN);
             }
 

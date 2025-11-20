@@ -165,12 +165,22 @@ if (requireAdmin) {
 
 ## Registration
 
-Users can register with these roles:
-- `ROLE_PARENT` (default)
-- `ROLE_STAFF`
-- `ROLE_ORGANIZATION_ADMIN`
+Users can self-register with these roles via the registration form:
+- ✅ `ROLE_PARENT` (default) - For parents/guardians
+- ✅ `ROLE_STAFF` - For teachers/coordinators
+- ✅ `ROLE_ORGANIZATION_ADMIN` - For school/organization administrators
 
-`ROLE_ADMIN` can only be assigned manually by system administrators (database update or admin panel).
+`ROLE_ADMIN` (General System Administrator) can only be assigned manually by system administrators through database update or admin panel.
+
+### Registration Flow
+
+**Frontend** (`/frontend/src/pages/Register.tsx`):
+- Dropdown with three options: Parent, Staff, Organization Administrator
+- When Organization Administrator is selected, user will be able to create and manage their own organizations after registration
+
+**Backend** (`/backend/src/DTO/Auth/RegisterRequest.php`):
+- Validates role is one of: `ROLE_PARENT`, `ROLE_STAFF`, `ROLE_ORGANIZATION_ADMIN`
+- Automatically grants appropriate permissions based on selected role
 
 ---
 

@@ -66,4 +66,81 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     {
         return $this->findBy(['isActive' => true]);
     }
+
+    /**
+     * Find users with admin roles (ROLE_ADMIN or ROLE_ORGANIZATION_ADMIN)
+     * Optionally filter by search query (name or email)
+     * 
+     * NOTE: This method uses native SQL with parameterized queries for security.
+     * All user inputs are bound as parameters (:roleAdmin, :roleOrgAdmin, :query)
+     * and never concatenated into the SQL string, preventing SQL injection.
+     *
+     * @param string $searchQuery Optional search term for filtering by name/email
+     * @return User[]
+     */
+    public function findAdminUsers(string $searchQuery = ''): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        
+        // SECURITY: All values are passed as bound parameters, NOT concatenated into SQL
+        // This prevents SQL injection as Doctrine properly escapes all parameter values
+        
+        // Base SQL query using PostgreSQL syntax for JSON fields
+        $sql = "
+            SELECT u.* 
+            FROM \"user\" u
+            WHERE u.is_active = :isActive
+            AND (
+                u.roles::text LIKE :roleAdmin 
+                OR u.roles::text LIKE :roleOrgAdmin
+            )
+        ";
+        
+        // Parameters array - all values are bound safely
+        $params = [
+            'isActive' => true,
+            'roleAdmin' => '%"ROLE_ADMIN"%',
+            'roleOrgAdmin' => '%"ROLE_ORGANIZATION_ADMIN"%',
+        ];
+        
+        // Parameter types for explicit type binding (extra security layer)
+        $types = [
+            'isActive' => \Doctrine\DBAL\ParameterType::BOOLEAN,
+            'roleAdmin' => \Doctrine\DBAL\ParameterType::STRING,
+            'roleOrgAdmin' => \Doctrine\DBAL\ParameterType::STRING,
+        ];
+        
+        // Add search filter if query provided - again using parameter binding
+        if (!empty($searchQuery)) {
+            // Sanitize input: remove any null bytes and trim whitespace
+            $searchQuery = str_replace("\0", '', trim($searchQuery));
+            
+            $sql .= " AND (
+                u.first_name ILIKE :query 
+                OR u.last_name ILIKE :query 
+                OR u.email ILIKE :query
+                OR (u.first_name || ' ' || u.last_name) ILIKE :query
+            )";
+            
+            // Add wildcards for LIKE search - parameter will be properly escaped
+            $params['query'] = '%' . $searchQuery . '%';
+            $types['query'] = \Doctrine\DBAL\ParameterType::STRING;
+        }
+        
+        $sql .= " ORDER BY u.first_name ASC, u.last_name ASC LIMIT 10";
+        
+        // Execute with bound parameters and explicit types
+        $result = $conn->executeQuery($sql, $params, $types);
+        
+        // Convert raw results to User entities (hydration)
+        $users = [];
+        foreach ($result->fetchAllAssociative() as $row) {
+            $user = $this->find($row['id']);
+            if ($user instanceof User) {
+                $users[] = $user;
+            }
+        }
+        
+        return $users;
+    }
 }

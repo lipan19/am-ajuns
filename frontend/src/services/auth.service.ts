@@ -25,7 +25,7 @@ export interface RegisterRequest {
   lastName: string;
   phone?: string;
   locale: string;
-  role: 'ROLE_PARENT' | 'ROLE_STAFF';
+  role: 'ROLE_PARENT' | 'ROLE_STAFF' | 'ROLE_ORGANIZATION_ADMIN';
 }
 
 export interface AuthResponse {

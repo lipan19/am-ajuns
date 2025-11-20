@@ -1,5 +1,14 @@
 import api from './api';
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  roles: string[];
+}
+
 export interface Organization {
   id: string;
   name: string;
@@ -71,6 +80,16 @@ export const organizationService = {
    */
   async delete(id: string): Promise<void> {
     await api.delete(`/admin/organizations/${id}`);
+  },
+
+  /**
+   * Search for admin users (ROLE_ADMIN or ROLE_ORGANIZATION_ADMIN)
+   * Only available to general admins
+   */
+  async searchAdminUsers(query: string = ''): Promise<AdminUser[]> {
+    const params = query ? { q: query } : {};
+    const response = await api.get('/admin/users/search-admins', { params });
+    return response.data.data;
   },
 };
 

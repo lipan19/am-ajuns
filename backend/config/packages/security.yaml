@@ -38,13 +38,14 @@ security:
         - { path: ^/api/auth/validate-reset-token, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/logout, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/me, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/api/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/admin, roles: [ROLE_ADMIN, ROLE_ORGANIZATION_ADMIN] }
         - { path: ^/api/staff, roles: ROLE_STAFF }
         - { path: ^/api/family, roles: ROLE_PARENT }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
     role_hierarchy:
         ROLE_ADMIN: [ROLE_STAFF, ROLE_PARENT, ROLE_USER]
+        ROLE_ORGANIZATION_ADMIN: [ROLE_USER]
         ROLE_STAFF: [ROLE_USER]
         ROLE_PARENT: [ROLE_USER]
 

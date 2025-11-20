@@ -31,7 +31,7 @@ const Register: React.FC = () => {
     lastName: '',
     phone: '',
     locale: localStorage.getItem('locale') || 'en',
-    role: 'ROLE_PARENT' as 'ROLE_PARENT' | 'ROLE_STAFF',
+    role: 'ROLE_PARENT' as 'ROLE_PARENT' | 'ROLE_STAFF' | 'ROLE_ORGANIZATION_ADMIN',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,10 +44,10 @@ const Register: React.FC = () => {
     }));
   };
 
-  const handleSelectChange = (e: SelectChangeEvent<'ROLE_PARENT' | 'ROLE_STAFF'>) => {
+  const handleSelectChange = (e: SelectChangeEvent<'ROLE_PARENT' | 'ROLE_STAFF' | 'ROLE_ORGANIZATION_ADMIN'>) => {
     setFormData(prev => ({
       ...prev,
-      role: e.target.value as 'ROLE_PARENT' | 'ROLE_STAFF',
+      role: e.target.value as 'ROLE_PARENT' | 'ROLE_STAFF' | 'ROLE_ORGANIZATION_ADMIN',
     }));
   };
 
@@ -167,6 +167,7 @@ const Register: React.FC = () => {
                 >
                   <MenuItem value="ROLE_PARENT">{t('auth.parent')}</MenuItem>
                   <MenuItem value="ROLE_STAFF">{t('auth.staff')}</MenuItem>
+                  <MenuItem value="ROLE_ORGANIZATION_ADMIN">{t('auth.organizationAdmin')}</MenuItem>
                 </Select>
               </FormControl>
             </Stack>

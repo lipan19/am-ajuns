@@ -12,6 +12,7 @@ import {
   IconButton,
   CircularProgress,
   Alert,
+  Autocomplete,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
@@ -22,7 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { organizationService } from '../services/organization.service';
-import type { CreateOrganizationRequest, UpdateOrganizationRequest } from '../services/organization.service';
+import type { CreateOrganizationRequest, UpdateOrganizationRequest, AdminUser } from '../services/organization.service';
 
 const OrganizationForm: React.FC = () => {
   const { t } = useTranslation();
@@ -46,13 +47,33 @@ const OrganizationForm: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  
+  // Admin selection (only for general admins)
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [selectedAdmin, setSelectedAdmin] = useState<AdminUser | null>(null);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
+  const [searchTimer, setSearchTimer] = useState<number | null>(null);
 
   useEffect(() => {
     if (isEditMode && id) {
       loadOrganization(id);
     }
+    
+    // Load admin users if user is general admin
+    if (isGeneralAdmin) {
+      loadAdminUsers();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, isEditMode]);
+  }, [id, isEditMode, isGeneralAdmin]);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimer) {
+        clearTimeout(searchTimer);
+      }
+    };
+  }, [searchTimer]);
 
   const loadOrganization = async (orgId: string) => {
     try {
@@ -64,6 +85,18 @@ const OrganizationForm: React.FC = () => {
         phone: org.phone || '',
         email: org.email || '',
       });
+      
+      // Set selected admin if in edit mode and user is general admin
+      if (isGeneralAdmin && org.admin) {
+        setSelectedAdmin({
+          id: org.admin.id,
+          email: org.admin.email,
+          firstName: org.admin.firstName,
+          lastName: org.admin.lastName,
+          fullName: `${org.admin.firstName} ${org.admin.lastName}`,
+          roles: org.admin.roles,
+        });
+      }
     } catch (err: unknown) {
       console.error('Failed to load organization:', err);
       const error = err as { response?: { data?: { message?: string } } };
@@ -71,6 +104,41 @@ const OrganizationForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadAdminUsers = async (searchQuery: string = '') => {
+    try {
+      setLoadingAdmins(true);
+      const users = await organizationService.searchAdminUsers(searchQuery);
+      setAdminUsers(users);
+      
+      // If not in edit mode and user is general admin, pre-select current user
+      if (!isEditMode && user && !searchQuery) {
+        const currentUserAsAdmin = users.find(u => u.id === user.id);
+        if (currentUserAsAdmin) {
+          setSelectedAdmin(currentUserAsAdmin);
+        }
+      }
+    } catch (err: unknown) {
+      console.error('Failed to load admin users:', err);
+      // Don't show error to user, just log it
+    } finally {
+      setLoadingAdmins(false);
+    }
+  };
+
+  const handleAdminSearch = (searchValue: string) => {
+    // Clear previous timer
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+    }
+    
+    // Debounce the search to avoid too many API calls
+    const timer = setTimeout(() => {
+      loadAdminUsers(searchValue);
+    }, 300);
+    
+    setSearchTimer(timer);
   };
 
   const handleLogout = async () => {
@@ -134,6 +202,8 @@ const OrganizationForm: React.FC = () => {
           address: formData.address || undefined,
           phone: formData.phone || undefined,
           email: formData.email || undefined,
+          // General admins can change admin, org admins cannot
+          adminId: isGeneralAdmin && selectedAdmin ? selectedAdmin.id : undefined,
         };
         await organizationService.update(id, updateData);
         setSuccess(t('organizations.updateSuccess'));
@@ -141,8 +211,14 @@ const OrganizationForm: React.FC = () => {
         setTimeout(() => navigate('/admin/organizations'), 1500);
       } else {
         // Create new organization
-        if (!user?.id) {
-          setError('User ID not found');
+        // Determine adminId based on role
+        let adminId: string;
+        if (isGeneralAdmin && selectedAdmin) {
+          adminId = selectedAdmin.id;
+        } else if (user?.id) {
+          adminId = user.id;
+        } else {
+          setError('Admin user not selected');
           return;
         }
 
@@ -151,7 +227,7 @@ const OrganizationForm: React.FC = () => {
           address: formData.address || undefined,
           phone: formData.phone || undefined,
           email: formData.email || undefined,
-          adminId: user.id,
+          adminId: adminId,
         };
         await organizationService.create(createData);
         setSuccess(t('organizations.createSuccess'));
@@ -290,6 +366,51 @@ const OrganizationForm: React.FC = () => {
                 helperText={errors.email}
                 placeholder={t('organizations.emailPlaceholder')}
               />
+
+              {/* Admin selector - only for general admins */}
+              {isGeneralAdmin && (
+                <Autocomplete
+                  options={adminUsers}
+                  getOptionLabel={(option) => `${option.fullName} (${option.email})`}
+                  value={selectedAdmin}
+                  onChange={(_, newValue) => setSelectedAdmin(newValue)}
+                  onInputChange={(_, value) => {
+                    handleAdminSearch(value);
+                  }}
+                  loading={loadingAdmins}
+                  filterOptions={(x) => x} // Disable local filtering, use server-side search
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      margin="normal"
+                      label={t('organizations.selectAdmin')}
+                      required
+                      error={!!errors.adminId}
+                      helperText={errors.adminId || 'Type to search for administrators'}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {loadingAdmins ? <CircularProgress color="inherit" size={20} /> : null}
+                            {params.InputProps.endAdornment}
+                          </>
+                        ),
+                      }}
+                    />
+                  )}
+                  renderOption={(props, option) => (
+                    <Box component="li" {...props} key={option.id}>
+                      <Box>
+                        <Typography variant="body1">{option.fullName}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {option.email} - {option.roles.includes('ROLE_ADMIN') ? 'General Admin' : 'Organization Admin'}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )}
+                />
+              )}
 
               {/* Admin info - shown but not editable for organization admins */}
               {isOrgAdmin && !isGeneralAdmin && user && (
