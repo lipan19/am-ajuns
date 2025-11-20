@@ -29,10 +29,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles, requir
     return <Navigate to="/login" replace />;
   }
 
-  // Check if admin role is required
+  // Check if admin role is required (either general admin or organization admin)
   if (requireAdmin) {
-    const isAdmin = user?.roles?.includes('ROLE_ADMIN');
-    if (!isAdmin) {
+    const hasAdminAccess = 
+      user?.roles?.includes('ROLE_ADMIN') || 
+      user?.roles?.includes('ROLE_ORGANIZATION_ADMIN');
+    if (!hasAdminAccess) {
       return <Navigate to="/unauthorized" replace />;
     }
   }

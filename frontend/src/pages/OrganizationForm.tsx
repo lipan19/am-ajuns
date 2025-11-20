@@ -30,6 +30,8 @@ const OrganizationForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id); // If there's an id in the URL, we're in edit mode
+  const isGeneralAdmin = user?.roles?.includes('ROLE_ADMIN');
+  const isOrgAdmin = user?.roles?.includes('ROLE_ORGANIZATION_ADMIN');
 
   const [loading, setLoading] = useState(isEditMode);
   const [saving, setSaving] = useState(false);
@@ -288,6 +290,24 @@ const OrganizationForm: React.FC = () => {
                 helperText={errors.email}
                 placeholder={t('organizations.emailPlaceholder')}
               />
+
+              {/* Admin info - shown but not editable for organization admins */}
+              {isOrgAdmin && !isGeneralAdmin && user && (
+                <Box sx={{ mt: 2, p: 2, bgcolor: 'info.light', borderRadius: 1 }}>
+                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                    <strong>{t('organizations.admin')}</strong>
+                  </Typography>
+                  <Typography variant="body1">
+                    {user.firstName} {user.lastName}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {user.email}
+                  </Typography>
+                  <Typography variant="caption" display="block" sx={{ mt: 1 }} color="text.secondary">
+                    {t('common.organizationAdmin')} - You are the admin of this organization
+                  </Typography>
+                </Box>
+              )}
 
               <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
                 <Button

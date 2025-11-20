@@ -30,6 +30,6 @@ class RegisterRequest
     public string $locale = 'en';
 
     #[Assert\NotBlank]
-    #[Assert\Choice(choices: ['ROLE_PARENT', 'ROLE_STAFF'])]
+    #[Assert\Choice(choices: ['ROLE_PARENT', 'ROLE_STAFF', 'ROLE_ORGANIZATION_ADMIN'])]
     public string $role = 'ROLE_PARENT';
 }

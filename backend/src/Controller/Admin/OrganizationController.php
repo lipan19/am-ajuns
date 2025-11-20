@@ -19,7 +19,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[Route('/api/admin/organizations', name: 'api_admin_organizations_')]
-#[IsGranted('ROLE_ADMIN')]
 class OrganizationController extends AbstractController
 {
     public function __construct(
@@ -35,7 +34,19 @@ class OrganizationController extends AbstractController
     public function list(): JsonResponse
     {
         try {
-            $organizations = $this->organizationRepository->findAll();
+            /** @var \App\Entity\User $user */
+            $user = $this->getUser();
+            
+            // Check if user has admin access (either general admin or organization admin)
+            if (!in_array('ROLE_ADMIN', $user->getRoles()) && !in_array('ROLE_ORGANIZATION_ADMIN', $user->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+            
+            // Get organizations accessible by this user
+            $organizations = $this->organizationRepository->findAccessibleByUser($user);
 
             return $this->json([
                 'success' => true,
@@ -54,6 +65,17 @@ class OrganizationController extends AbstractController
     public function get(string $id): JsonResponse
     {
         try {
+            /** @var \App\Entity\User $user */
+            $user = $this->getUser();
+            
+            // Check if user has admin access
+            if (!in_array('ROLE_ADMIN', $user->getRoles()) && !in_array('ROLE_ORGANIZATION_ADMIN', $user->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+            
             if (!Uuid::isValid($id)) {
                 return $this->json([
                     'success' => false,
@@ -69,6 +91,9 @@ class OrganizationController extends AbstractController
                     'message' => 'Organization not found',
                 ], Response::HTTP_NOT_FOUND);
             }
+
+            // Check if user can view this organization
+            $this->denyAccessUnlessGranted('ORGANIZATION_VIEW', $organization);
 
             return $this->json([
                 'success' => true,
@@ -87,6 +112,17 @@ class OrganizationController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var \App\Entity\User $currentUser */
+            $currentUser = $this->getUser();
+            
+            // Check if user has admin access
+            if (!in_array('ROLE_ADMIN', $currentUser->getRoles()) && !in_array('ROLE_ORGANIZATION_ADMIN', $currentUser->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+            
             /** @var CreateOrganizationRequest $createRequest */
             $createRequest = $this->serializer->deserialize(
                 $request->getContent(),
@@ -117,12 +153,15 @@ class OrganizationController extends AbstractController
                 ], Response::HTTP_BAD_REQUEST);
             }
 
-            // Check if admin has ROLE_ADMIN
-            if (!in_array('ROLE_ADMIN', $admin->getRoles())) {
+            // General admins (ROLE_ADMIN) can set any user as admin
+            // Organization admins (ROLE_ORGANIZATION_ADMIN) can only set themselves as admin
+            $isGeneralAdmin = in_array('ROLE_ADMIN', $currentUser->getRoles());
+            
+            if (!$isGeneralAdmin && $admin->getId() !== $currentUser->getId()) {
                 return $this->json([
                     'success' => false,
-                    'message' => 'Selected user must have ROLE_ADMIN',
-                ], Response::HTTP_BAD_REQUEST);
+                    'message' => 'You can only create organizations where you are the admin',
+                ], Response::HTTP_FORBIDDEN);
             }
 
             // Create organization
@@ -154,6 +193,17 @@ class OrganizationController extends AbstractController
     public function update(string $id, Request $request): JsonResponse
     {
         try {
+            /** @var \App\Entity\User $currentUser */
+            $currentUser = $this->getUser();
+            
+            // Check if user has admin access
+            if (!in_array('ROLE_ADMIN', $currentUser->getRoles()) && !in_array('ROLE_ORGANIZATION_ADMIN', $currentUser->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+            
             if (!Uuid::isValid($id)) {
                 return $this->json([
                     'success' => false,
@@ -168,6 +218,9 @@ class OrganizationController extends AbstractController
                     'message' => 'Organization not found',
                 ], Response::HTTP_NOT_FOUND);
             }
+
+            // Check if user can edit this organization
+            $this->denyAccessUnlessGranted('ORGANIZATION_EDIT', $organization);
 
             /** @var UpdateOrganizationRequest $updateRequest */
             $updateRequest = $this->serializer->deserialize(
@@ -212,12 +265,15 @@ class OrganizationController extends AbstractController
                     ], Response::HTTP_BAD_REQUEST);
                 }
 
-                // Check if admin has ROLE_ADMIN
-                if (!in_array('ROLE_ADMIN', $admin->getRoles())) {
+                // General admins (ROLE_ADMIN) can change to any admin
+                // Organization admins (ROLE_ORGANIZATION_ADMIN) can only keep themselves as admin
+                $isGeneralAdmin = in_array('ROLE_ADMIN', $currentUser->getRoles());
+                
+                if (!$isGeneralAdmin && $admin->getId() !== $currentUser->getId()) {
                     return $this->json([
                         'success' => false,
-                        'message' => 'Selected user must have ROLE_ADMIN',
-                    ], Response::HTTP_BAD_REQUEST);
+                        'message' => 'You can only set yourself as admin',
+                    ], Response::HTTP_FORBIDDEN);
                 }
 
                 $organization->setAdmin($admin);
@@ -243,6 +299,17 @@ class OrganizationController extends AbstractController
     public function delete(string $id): JsonResponse
     {
         try {
+            /** @var \App\Entity\User $user */
+            $user = $this->getUser();
+            
+            // Check if user has admin access
+            if (!in_array('ROLE_ADMIN', $user->getRoles()) && !in_array('ROLE_ORGANIZATION_ADMIN', $user->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+            
             if (!Uuid::isValid($id)) {
                 return $this->json([
                     'success' => false,
@@ -257,6 +324,9 @@ class OrganizationController extends AbstractController
                     'message' => 'Organization not found',
                 ], Response::HTTP_NOT_FOUND);
             }
+
+            // Check if user can delete this organization
+            $this->denyAccessUnlessGranted('ORGANIZATION_DELETE', $organization);
 
             $this->entityManager->remove($organization);
             $this->entityManager->flush();

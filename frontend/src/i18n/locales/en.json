@@ -16,6 +16,7 @@
     "role": "Role",
     "parent": "Parent",
     "staff": "Staff",
+    "organizationAdmin": "Organization Administrator",
     "loginTitle": "Login to Am Ajuns",
     "registerTitle": "Create an Account",
     "loginButton": "Login",
@@ -58,7 +59,9 @@
     "back": "Back",
     "next": "Next",
     "submit": "Submit",
-    "close": "Close"
+    "close": "Close",
+    "generalAdmin": "General Administrator",
+    "organizationAdmin": "Organization Administrator"
   },
   "nav": {
     "dashboard": "Dashboard",

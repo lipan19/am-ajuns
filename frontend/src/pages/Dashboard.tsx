@@ -70,13 +70,22 @@ const Dashboard: React.FC = () => {
             </Typography>
           </Box>
 
-          {/* Admin Actions */}
-          {user?.roles?.includes('ROLE_ADMIN') && (
+          {/* Admin Actions - Show for ROLE_ADMIN or ROLE_ORGANIZATION_ADMIN */}
+          {(user?.roles?.includes('ROLE_ADMIN') || user?.roles?.includes('ROLE_ORGANIZATION_ADMIN')) && (
             <Box sx={{ mt: 4 }}>
               <Typography variant="h6" gutterBottom>
-                {t('nav.admin')}
+                {user?.roles?.includes('ROLE_ADMIN') 
+                  ? `${t('nav.admin')} - ${t('common.generalAdmin')}`
+                  : `${t('nav.admin')} - ${t('common.organizationAdmin')}`
+                }
               </Typography>
-              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                {user?.roles?.includes('ROLE_ADMIN')
+                  ? 'You have full access to all organizations'
+                  : 'You can manage your own organizations'
+                }
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
                 <Button
                   variant="contained"
                   color="primary"

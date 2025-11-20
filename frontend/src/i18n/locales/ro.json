@@ -16,6 +16,7 @@
     "role": "Rol",
     "parent": "Părinte",
     "staff": "Personal",
+    "organizationAdmin": "Administrator Organizație",
     "loginTitle": "Autentificare în Am Ajuns",
     "registerTitle": "Creează un Cont",
     "loginButton": "Autentificare",
@@ -58,7 +59,9 @@
     "back": "Înapoi",
     "next": "Următorul",
     "submit": "Trimite",
-    "close": "Închide"
+    "close": "Închide",
+    "generalAdmin": "Administrator General",
+    "organizationAdmin": "Administrator Organizație"
   },
   "nav": {
     "dashboard": "Tablou de Bord",
