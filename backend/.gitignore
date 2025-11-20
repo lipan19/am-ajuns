@@ -8,5 +8,5 @@
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
-/backend/var/*
-/backend/vendor/*
+var/*
+vendor/
