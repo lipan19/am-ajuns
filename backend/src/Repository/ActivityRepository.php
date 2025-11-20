@@ -41,7 +41,42 @@ class ActivityRepository extends ServiceEntityRepository
     }
 
     /**
+     * Find activities by organization (paginated)
+     * 
+     * @return array{items: Activity[], total: int, page: int, pageSize: int, totalPages: int}
+     */
+    public function findByOrganizationPaginated(string $organizationId, int $page = 1, int $pageSize = 20): array
+    {
+        // Count query
+        $countQb = $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.organization = :orgId')
+            ->setParameter('orgId', $organizationId);
+        
+        $total = (int) $countQb->getQuery()->getSingleScalarResult();
+
+        // Data query with pagination
+        $qb = $this->createQueryBuilder('a')
+            ->where('a.organization = :orgId')
+            ->setParameter('orgId', $organizationId)
+            ->orderBy('a.name', 'ASC')
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize);
+
+        $items = $qb->getQuery()->getResult();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'pageSize' => $pageSize,
+            'totalPages' => (int) ceil($total / $pageSize),
+        ];
+    }
+
+    /**
      * Find active activities by organization
+     * @deprecated Use findByOrganizationPaginated for better performance
      */
     public function findActiveByOrganization($organizationId): array
     {

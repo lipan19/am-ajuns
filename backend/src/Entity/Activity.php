@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ActivityRepository::class)]
@@ -16,37 +17,47 @@ class Activity
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
+    #[Groups(['activity:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['activity:read', 'activity:write'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['activity:read', 'activity:write'])]
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['activity:read', 'activity:write'])]
     private ?string $location = null;
 
     #[ORM\ManyToOne(targetEntity: Organization::class, inversedBy: 'activities')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['activity:read'])]
     private ?Organization $organization = null;
 
     #[ORM\OneToMany(targetEntity: StaffActivityAssignment::class, mappedBy: 'activity', cascade: ['remove'])]
+    #[Groups(['activity:read'])]
     private Collection $staffAssignments;
 
     #[ORM\ManyToMany(targetEntity: Child::class, mappedBy: 'activities')]
     private Collection $children;
 
     #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['activity:read', 'activity:write'])]
     private ?array $schedule = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['activity:read', 'activity:write'])]
     private bool $isActive = true;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['activity:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['activity:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     public function __construct()

@@ -11,6 +11,8 @@ import Dashboard from './pages/Dashboard';
 import Unauthorized from './pages/Unauthorized';
 import OrganizationsList from './pages/OrganizationsList';
 import OrganizationForm from './pages/OrganizationForm';
+import ActivitiesList from './pages/ActivitiesList';
+import ActivityForm from './pages/ActivityForm';
 import theme from './theme';
 import './i18n/config';
 
@@ -55,6 +57,30 @@ function App() {
               element={
                 <ProtectedRoute requireAdmin>
                   <OrganizationForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations/:organizationId/activities"
+              element={
+                <ProtectedRoute roles={['ROLE_ADMIN', 'ROLE_ORGANIZATION_ADMIN']}>
+                  <ActivitiesList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations/:organizationId/activities/new"
+              element={
+                <ProtectedRoute roles={['ROLE_ADMIN', 'ROLE_ORGANIZATION_ADMIN']}>
+                  <ActivityForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations/:organizationId/activities/:id/edit"
+              element={
+                <ProtectedRoute roles={['ROLE_ADMIN', 'ROLE_ORGANIZATION_ADMIN']}>
+                  <ActivityForm />
                 </ProtectedRoute>
               }
             />

@@ -45,13 +45,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
-    #[Groups(['user:read', 'organization:read'])]
+    #[Groups(['user:read', 'organization:read', 'activity:read'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
-    #[Groups(['user:read', 'organization:read'])]
+    #[Groups(['user:read', 'organization:read', 'activity:read'])]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 20, nullable: true)]

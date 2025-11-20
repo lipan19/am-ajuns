@@ -17,11 +17,11 @@ class Organization
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
-    #[Groups(['organization:read'])]
+    #[Groups(['organization:read', 'activity:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['organization:read'])]
+    #[Groups(['organization:read', 'activity:read'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

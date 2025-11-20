@@ -30,6 +30,7 @@ import {
   Delete as DeleteIcon,
   ArrowBack as ArrowBackIcon,
   Logout as LogoutIcon,
+  List as ListIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -94,6 +95,10 @@ const OrganizationsList: React.FC = () => {
 
   const handleEdit = (id: string) => {
     navigate(`/admin/organizations/${id}/edit`);
+  };
+
+  const handleViewActivities = (id: string) => {
+    navigate(`/admin/organizations/${id}/activities`);
   };
 
   const handleDeleteClick = (organization: Organization) => {
@@ -207,7 +212,7 @@ const OrganizationsList: React.FC = () => {
                     <TableCell><strong>{t('organizations.phone')}</strong></TableCell>
                     <TableCell><strong>{t('organizations.email')}</strong></TableCell>
                     <TableCell><strong>{t('organizations.admin')}</strong></TableCell>
-                    <TableCell align="right"><strong>{t('common.edit')}</strong></TableCell>
+                    <TableCell align="right"><strong>{t('common.actions')}</strong></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -224,6 +229,15 @@ const OrganizationsList: React.FC = () => {
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
+                        <IconButton
+                          color="info"
+                          onClick={() => handleViewActivities(org.id)}
+                          aria-label="view activities"
+                          size="small"
+                          title={t('activities.viewActivities')}
+                        >
+                          <ListIcon />
+                        </IconButton>
                         <IconButton
                           color="primary"
                           onClick={() => handleEdit(org.id)}

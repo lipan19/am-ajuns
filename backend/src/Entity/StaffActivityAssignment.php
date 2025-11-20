@@ -6,6 +6,7 @@ use App\Repository\StaffActivityAssignmentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: StaffActivityAssignmentRepository::class)]
@@ -17,10 +18,12 @@ class StaffActivityAssignment
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
+    #[Groups(['activity:read'])]
     private ?Uuid $id = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['activity:read'])]
     private ?User $staff = null;
 
     #[ORM\ManyToOne(targetEntity: Activity::class, inversedBy: 'staffAssignments')]

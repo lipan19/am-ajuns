@@ -55,5 +55,54 @@ class UserController extends AbstractController
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    /**
+     * Search for users with ROLE_STAFF
+     * Used for assigning staff members to activities
+     */
+    #[Route('/search-staff', name: 'search_staff', methods: ['GET'])]
+    public function searchStaff(Request $request): JsonResponse
+    {
+        try {
+            /** @var \App\Entity\User $currentUser */
+            $currentUser = $this->getUser();
+            
+            // Check if user has admin access
+            if (!in_array('ROLE_ADMIN', $currentUser->getRoles()) && 
+                !in_array('ROLE_ORGANIZATION_ADMIN', $currentUser->getRoles())) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Access denied',
+                ], Response::HTTP_FORBIDDEN);
+            }
+
+            $query = $request->query->get('q', '');
+            
+            // Get all staff users
+            $users = $this->userRepository->findStaffUsers($query);
+
+            $result = array_map(function ($user) {
+                return [
+                    'id' => $user->getId()->toRfc4122(),
+                    'email' => $user->getEmail(),
+                    'firstName' => $user->getFirstName(),
+                    'lastName' => $user->getLastName(),
+                    'fullName' => $user->getFullName(),
+                    'phone' => $user->getPhone(),
+                ];
+            }, $users);
+
+            return $this->json([
+                'success' => true,
+                'data' => $result,
+            ]);
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Failed to search staff users',
+                'error' => $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }
 
