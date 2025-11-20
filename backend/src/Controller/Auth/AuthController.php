@@ -2,6 +2,7 @@
 
 namespace App\Controller\Auth;
 
+use App\DTO\Auth\LoginRequest;
 use App\DTO\Auth\RegisterRequest;
 use App\Entity\User;
 use App\Repository\UserRepository;
@@ -27,6 +28,84 @@ class AuthController extends AbstractController
         private UserRepository $userRepository,
         private JWTTokenManagerInterface $jwtManager,
     ) {
+    }
+
+    #[Route('/login', name: 'login', methods: ['POST'])]
+    public function login(Request $request): JsonResponse
+    {
+        try {
+            /** @var LoginRequest $loginRequest */
+            $loginRequest = $this->serializer->deserialize(
+                $request->getContent(),
+                LoginRequest::class,
+                'json'
+            );
+
+            // Validate the DTO
+            $errors = $this->validator->validate($loginRequest);
+            if (count($errors) > 0) {
+                $errorMessages = [];
+                foreach ($errors as $error) {
+                    $errorMessages[$error->getPropertyPath()] = $error->getMessage();
+                }
+
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $errorMessages,
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            // Find user by email
+            $user = $this->userRepository->findOneByEmail($loginRequest->email);
+            if (!$user) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid credentials',
+                ], Response::HTTP_UNAUTHORIZED);
+            }
+
+            // Check if user is active
+            if (!$user->isActive()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Account is not active',
+                ], Response::HTTP_FORBIDDEN);
+            }
+
+            // Verify password
+            if (!$this->passwordHasher->isPasswordValid($user, $loginRequest->password)) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid credentials',
+                ], Response::HTTP_UNAUTHORIZED);
+            }
+
+            // Generate JWT token
+            $token = $this->jwtManager->create($user);
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Login successful',
+                'user' => [
+                    'id' => $user->getId()->toRfc4122(),
+                    'email' => $user->getEmail(),
+                    'firstName' => $user->getFirstName(),
+                    'lastName' => $user->getLastName(),
+                    'fullName' => $user->getFullName(),
+                    'phone' => $user->getPhone(),
+                    'locale' => $user->getLocale(),
+                    'roles' => $user->getRoles(),
+                ],
+                'token' => $token,
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Login failed: ' . $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     #[Route('/register', name: 'register', methods: ['POST'])]
