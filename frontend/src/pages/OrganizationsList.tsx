@@ -22,6 +22,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Pagination,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -46,18 +47,25 @@ const OrganizationsList: React.FC = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [organizationToDelete, setOrganizationToDelete] = useState<Organization | null>(null);
   const [deleting, setDeleting] = useState(false);
+  
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     loadOrganizations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page]);
 
   const loadOrganizations = async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await organizationService.getAll();
-      setOrganizations(data);
+      const result = await organizationService.getAll({ page });
+      setOrganizations(result.data);
+      setTotalPages(result.pagination.totalPages);
+      setTotal(result.pagination.total);
     } catch (err: unknown) {
       console.error('Failed to load organizations:', err);
       const error = err as { response?: { data?: { message?: string } } };
@@ -65,6 +73,10 @@ const OrganizationsList: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value);
   };
 
   const handleLogout = async () => {
@@ -97,8 +109,13 @@ const OrganizationsList: React.FC = () => {
       await organizationService.delete(organizationToDelete.id);
       setDeleteDialogOpen(false);
       setOrganizationToDelete(null);
-      // Reload the list
-      await loadOrganizations();
+      // If we deleted the last item on the page and it's not page 1, go to previous page
+      if (organizations.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        // Reload the current page
+        await loadOrganizations();
+      }
     } catch (err: unknown) {
       console.error('Failed to delete organization:', err);
       const error = err as { response?: { data?: { message?: string } } };
@@ -180,54 +197,74 @@ const OrganizationsList: React.FC = () => {
             </Button>
           </Paper>
         ) : (
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell><strong>{t('organizations.name')}</strong></TableCell>
-                  <TableCell><strong>{t('organizations.address')}</strong></TableCell>
-                  <TableCell><strong>{t('organizations.phone')}</strong></TableCell>
-                  <TableCell><strong>{t('organizations.email')}</strong></TableCell>
-                  <TableCell><strong>{t('organizations.admin')}</strong></TableCell>
-                  <TableCell align="right"><strong>{t('common.edit')}</strong></TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {organizations.map((org) => (
-                  <TableRow key={org.id} hover>
-                    <TableCell>{org.name}</TableCell>
-                    <TableCell>{org.address || '-'}</TableCell>
-                    <TableCell>{org.phone || '-'}</TableCell>
-                    <TableCell>{org.email || '-'}</TableCell>
-                    <TableCell>
-                      {org.admin.firstName} {org.admin.lastName}
-                      <Typography variant="caption" display="block" color="text.secondary">
-                        {org.admin.email}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      <IconButton
-                        color="primary"
-                        onClick={() => handleEdit(org.id)}
-                        aria-label="edit"
-                        size="small"
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteClick(org)}
-                        aria-label="delete"
-                        size="small"
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </TableCell>
+          <>
+            <TableContainer component={Paper}>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell><strong>{t('organizations.name')}</strong></TableCell>
+                    <TableCell><strong>{t('organizations.address')}</strong></TableCell>
+                    <TableCell><strong>{t('organizations.phone')}</strong></TableCell>
+                    <TableCell><strong>{t('organizations.email')}</strong></TableCell>
+                    <TableCell><strong>{t('organizations.admin')}</strong></TableCell>
+                    <TableCell align="right"><strong>{t('common.edit')}</strong></TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
+                <TableBody>
+                  {organizations.map((org) => (
+                    <TableRow key={org.id} hover>
+                      <TableCell>{org.name}</TableCell>
+                      <TableCell>{org.address || '-'}</TableCell>
+                      <TableCell>{org.phone || '-'}</TableCell>
+                      <TableCell>{org.email || '-'}</TableCell>
+                      <TableCell>
+                        {org.admin.firstName} {org.admin.lastName}
+                        <Typography variant="caption" display="block" color="text.secondary">
+                          {org.admin.email}
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="right">
+                        <IconButton
+                          color="primary"
+                          onClick={() => handleEdit(org.id)}
+                          aria-label="edit"
+                          size="small"
+                        >
+                          <EditIcon />
+                        </IconButton>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleDeleteClick(org)}
+                          aria-label="delete"
+                          size="small"
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 3, gap: 2 }}>
+                <Typography variant="body2" color="text.secondary">
+                  {t('common.showing')} {organizations.length} {t('common.of')} {total} {t('organizations.organizations')}
+                </Typography>
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  onChange={handlePageChange}
+                  color="primary"
+                  size="large"
+                  showFirstButton
+                  showLastButton
+                />
+              </Box>
+            )}
+          </>
         )}
       </Container>
 

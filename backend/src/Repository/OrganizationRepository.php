@@ -42,9 +42,57 @@ class OrganizationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find organizations accessible by a user
+     * Find organizations accessible by a user (paginated)
      * - General admins (ROLE_ADMIN) see all organizations
      * - Organization admins (ROLE_ORGANIZATION_ADMIN) see only their own organizations
+     * 
+     * @return array{items: Organization[], total: int, page: int, pageSize: int, totalPages: int}
+     */
+    public function findAccessibleByUserPaginated(User $user, int $page = 1, int $pageSize = 20): array
+    {
+        $qb = $this->createQueryBuilder('o');
+
+        // Organization admins see only their own organizations
+        if (in_array('ROLE_ORGANIZATION_ADMIN', $user->getRoles()) && !in_array('ROLE_ADMIN', $user->getRoles())) {
+            $qb->where('o.admin = :user')
+                ->setParameter('user', $user);
+        }
+        // General admins see everything (no additional filter needed)
+
+        // Get total count (without ORDER BY to avoid PostgreSQL grouping issues)
+        $countQb = $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)');
+        
+        // Apply same filters to count query
+        if (in_array('ROLE_ORGANIZATION_ADMIN', $user->getRoles()) && !in_array('ROLE_ADMIN', $user->getRoles())) {
+            $countQb->where('o.admin = :user')
+                ->setParameter('user', $user);
+        }
+        
+        $total = (int) $countQb->getQuery()->getSingleScalarResult();
+
+        // Apply ordering and pagination to main query
+        $qb->orderBy('o.name', 'ASC')
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize);
+
+        $items = $qb->getQuery()->getResult();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'pageSize' => $pageSize,
+            'totalPages' => (int) ceil($total / $pageSize),
+        ];
+    }
+
+    /**
+     * Find organizations accessible by a user (deprecated - use findAccessibleByUserPaginated)
+     * - General admins (ROLE_ADMIN) see all organizations
+     * - Organization admins (ROLE_ORGANIZATION_ADMIN) see only their own organizations
+     * 
+     * @deprecated Use findAccessibleByUserPaginated for better performance
      */
     public function findAccessibleByUser(User $user): array
     {

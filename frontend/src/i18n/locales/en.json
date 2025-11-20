@@ -61,7 +61,10 @@
     "submit": "Submit",
     "close": "Close",
     "generalAdmin": "General Administrator",
-    "organizationAdmin": "Organization Administrator"
+    "organizationAdmin": "Organization Administrator",
+    "showing": "Showing",
+    "of": "of",
+    "noResults": "No results found"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -74,6 +77,7 @@
   },
   "organizations": {
     "title": "Organizations",
+    "organizations": "organizations",
     "addOrganization": "Add Organization",
     "editOrganization": "Edit Organization",
     "deleteOrganization": "Delete Organization",

@@ -5,6 +5,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.frontend_url: '%env(FRONTEND_URL)%'
+    app.pagination.default_page_size: '%env(int:default:pagination_default_page_size:PAGINATION_DEFAULT_PAGE_SIZE)%'
+    pagination_default_page_size: 10
 
 services:
     # default configuration for services in *this* file
@@ -27,3 +29,7 @@ services:
     App\Service\EmailService:
         arguments:
             $frontendUrl: '%app.frontend_url%'
+    
+    App\Controller\Admin\OrganizationController:
+        arguments:
+            $defaultPageSize: '%app.pagination.default_page_size%'

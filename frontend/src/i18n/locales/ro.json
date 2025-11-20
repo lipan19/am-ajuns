@@ -61,7 +61,10 @@
     "submit": "Trimite",
     "close": "Închide",
     "generalAdmin": "Administrator General",
-    "organizationAdmin": "Administrator Organizație"
+    "organizationAdmin": "Administrator Organizație",
+    "showing": "Afișare",
+    "of": "din",
+    "noResults": "Nu s-au găsit rezultate"
   },
   "nav": {
     "dashboard": "Tablou de Bord",
@@ -74,6 +77,7 @@
   },
   "organizations": {
     "title": "Organizații",
+    "organizations": "organizații",
     "addOrganization": "Adaugă Organizație",
     "editOrganization": "Editează Organizație",
     "deleteOrganization": "Șterge Organizație",

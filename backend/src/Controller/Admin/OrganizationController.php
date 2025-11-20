@@ -27,11 +27,12 @@ class OrganizationController extends AbstractController
         private SerializerInterface $serializer,
         private OrganizationRepository $organizationRepository,
         private UserRepository $userRepository,
+        private int $defaultPageSize,
     ) {
     }
 
     #[Route('', name: 'list', methods: ['GET'])]
-    public function list(): JsonResponse
+    public function list(Request $request): JsonResponse
     {
         try {
             /** @var \App\Entity\User $user */
@@ -45,12 +46,22 @@ class OrganizationController extends AbstractController
                 ], Response::HTTP_FORBIDDEN);
             }
             
-            // Get organizations accessible by this user
-            $organizations = $this->organizationRepository->findAccessibleByUser($user);
+            // Get pagination parameters from query string
+            $page = max(1, (int) $request->query->get('page', 1));
+            $pageSize = max(1, min(100, (int) $request->query->get('pageSize', $this->defaultPageSize)));
+            
+            // Get paginated organizations accessible by this user
+            $result = $this->organizationRepository->findAccessibleByUserPaginated($user, $page, $pageSize);
 
             return $this->json([
                 'success' => true,
-                'data' => $organizations,
+                'data' => $result['items'],
+                'pagination' => [
+                    'page' => $result['page'],
+                    'pageSize' => $result['pageSize'],
+                    'total' => $result['total'],
+                    'totalPages' => $result['totalPages'],
+                ],
             ], Response::HTTP_OK, [], ['groups' => ['organization:read']]);
         } catch (\Exception $e) {
             return $this->json([

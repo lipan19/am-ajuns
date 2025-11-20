@@ -42,13 +42,31 @@ export interface UpdateOrganizationRequest {
   adminId?: string;
 }
 
+export interface PaginationParams {
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
 export const organizationService = {
   /**
-   * Get all organizations
+   * Get all organizations (paginated)
    */
-  async getAll(): Promise<Organization[]> {
-    const response = await api.get('/admin/organizations');
-    return response.data.data;
+  async getAll(params?: PaginationParams): Promise<PaginatedResponse<Organization>> {
+    const response = await api.get('/admin/organizations', { params });
+    return {
+      data: response.data.data,
+      pagination: response.data.pagination,
+    };
   },
 
   /**
