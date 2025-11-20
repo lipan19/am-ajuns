@@ -27,6 +27,10 @@ class ActivityController extends AbstractController
     /**
      * Public activity view - for shareable links
      * Authenticated users only
+     * 
+     * Role-based access:
+     * - ADMIN/STAFF: See all children and all staff
+     * - PARENT: See only their own children and all staff
      */
     #[Route('/{id}/view', name: 'view', methods: ['GET'])]
     #[IsGranted('IS_AUTHENTICATED')]
@@ -48,10 +52,49 @@ class ActivityController extends AbstractController
                 ], Response::HTTP_NOT_FOUND);
             }
 
+            /** @var \App\Entity\User $user */
+            $user = $this->getUser();
+            $userRoles = $user->getRoles();
+
+            // Determine if user is admin or staff (can see all children)
+            $canSeeAllChildren = in_array('ROLE_ADMIN', $userRoles) || 
+                                  in_array('ROLE_STAFF', $userRoles) ||
+                                  in_array('ROLE_ORGANIZATION_ADMIN', $userRoles);
+
+            // Serialize activity with children and staff
+            $activityData = $this->json(
+                $activity,
+                Response::HTTP_OK,
+                [],
+                ['groups' => ['activity:read']]
+            );
+
+            $decodedActivity = json_decode($activityData->getContent(), true);
+
+            // Filter children if parent
+            if (!$canSeeAllChildren && in_array('ROLE_PARENT', $userRoles)) {
+                // Get parent's children IDs
+                $parentChildren = $this->childRepository->findByFamilyMember($user);
+                $parentChildrenIds = array_map(fn($child) => $child->getId()->toRfc4122(), $parentChildren);
+
+                // Filter activity children to only include parent's children
+                if (isset($decodedActivity['children'])) {
+                    $decodedActivity['children'] = array_filter(
+                        $decodedActivity['children'],
+                        fn($child) => in_array($child['id'], $parentChildrenIds)
+                    );
+                    // Re-index array
+                    $decodedActivity['children'] = array_values($decodedActivity['children']);
+                }
+            }
+
+            // Add user role info for frontend to handle display
+            $decodedActivity['userRole'] = $canSeeAllChildren ? 'admin_or_staff' : 'parent';
+
             return $this->json([
                 'success' => true,
-                'data' => $activity,
-            ], Response::HTTP_OK, [], ['groups' => ['activity:read']]);
+                'data' => $decodedActivity,
+            ], Response::HTTP_OK);
         } catch (\Exception $e) {
             return $this->json([
                 'success' => false,

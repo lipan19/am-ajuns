@@ -42,6 +42,7 @@ class Activity
     private Collection $staffAssignments;
 
     #[ORM\ManyToMany(targetEntity: Child::class, mappedBy: 'activities')]
+    #[Groups(['activity:read'])]
     private Collection $children;
 
     #[ORM\Column(type: Types::JSON, nullable: true)]

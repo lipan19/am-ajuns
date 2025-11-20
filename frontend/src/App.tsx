@@ -16,6 +16,7 @@ import ActivityForm from './pages/ActivityForm';
 import MyChildren from './pages/MyChildren';
 import ChildForm from './pages/ChildForm';
 import ActivityView from './pages/ActivityView';
+import MyActivities from './pages/MyActivities';
 import theme from './theme';
 import './i18n/config';
 
@@ -116,6 +117,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ActivityView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/staff/activities"
+              element={
+                <ProtectedRoute roles={['ROLE_STAFF']}>
+                  <MyActivities />
                 </ProtectedRoute>
               }
             />

@@ -31,6 +31,8 @@ import {
   Delete as DeleteIcon,
   ArrowBack as ArrowBackIcon,
   Logout as LogoutIcon,
+  Visibility as VisibilityIcon,
+  Share as ShareIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -52,6 +54,7 @@ const ActivitiesList: React.FC = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [shareSuccess, setShareSuccess] = useState(false);
   
   // Pagination state
   const [page, setPage] = useState(1);
@@ -107,6 +110,48 @@ const ActivitiesList: React.FC = () => {
 
   const handleAdd = () => {
     navigate(`/admin/organizations/${organizationId}/activities/new`);
+  };
+
+  const handleView = (id: string) => {
+    navigate(`/activities/${id}/view`);
+  };
+
+  const handleShare = async (id: string) => {
+    const shareUrl = `${window.location.origin}/activities/${id}/view`;
+    
+    try {
+      // Try modern clipboard API first
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareSuccess(true);
+        setTimeout(() => setShareSuccess(false), 3000);
+        return;
+      }
+      
+      // Fallback to older method
+      const textArea = document.createElement('textarea');
+      textArea.value = shareUrl;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      const successful = document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      if (successful) {
+        setShareSuccess(true);
+        setTimeout(() => setShareSuccess(false), 3000);
+      } else {
+        throw new Error('Copy command failed');
+      }
+    } catch (err) {
+      console.error('Failed to copy link:', err);
+      // Show the link in a prompt as last resort
+      window.prompt(t('activities.copyLinkManually'), shareUrl);
+    }
   };
 
   const handleEdit = (id: string) => {
@@ -201,6 +246,12 @@ const ActivitiesList: React.FC = () => {
           </Alert>
         )}
 
+        {shareSuccess && (
+          <Alert severity="success" sx={{ mb: 3 }} onClose={() => setShareSuccess(false)}>
+            {t('activities.shareLinkSuccess')}
+          </Alert>
+        )}
+
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress />
@@ -230,7 +281,7 @@ const ActivitiesList: React.FC = () => {
                     <TableCell><strong>{t('activities.location')}</strong></TableCell>
                     <TableCell><strong>{t('activities.staff')}</strong></TableCell>
                     <TableCell><strong>{t('activities.status')}</strong></TableCell>
-                    <TableCell align="right"><strong>{t('common.edit')}</strong></TableCell>
+                    <TableCell align="right"><strong>{t('common.actions')}</strong></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -280,10 +331,29 @@ const ActivitiesList: React.FC = () => {
                       </TableCell>
                       <TableCell align="right">
                         <IconButton
+                          color="info"
+                          onClick={() => handleView(activity.id)}
+                          aria-label="view"
+                          size="small"
+                          sx={{ mr: 0.5 }}
+                        >
+                          <VisibilityIcon />
+                        </IconButton>
+                        <IconButton
+                          color="secondary"
+                          onClick={() => handleShare(activity.id)}
+                          aria-label="share"
+                          size="small"
+                          sx={{ mr: 0.5 }}
+                        >
+                          <ShareIcon />
+                        </IconButton>
+                        <IconButton
                           color="primary"
                           onClick={() => handleEdit(activity.id)}
                           aria-label="edit"
                           size="small"
+                          sx={{ mr: 0.5 }}
                         >
                           <EditIcon />
                         </IconButton>

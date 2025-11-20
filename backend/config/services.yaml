@@ -37,3 +37,7 @@ services:
     App\Controller\Admin\ActivityController:
         arguments:
             $defaultPageSize: '%app.pagination.default_page_size%'
+
+    App\Controller\Staff\StaffActivityController:
+        arguments:
+            $defaultPageSize: '%app.pagination.default_page_size%'

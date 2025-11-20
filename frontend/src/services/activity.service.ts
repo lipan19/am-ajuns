@@ -55,6 +55,17 @@ export interface UpdateActivityRequest {
 
 export const activityService = {
   /**
+   * Get all activities for current staff member (paginated)
+   */
+  async getMyActivities(params?: PaginationParams): Promise<PaginatedResponse<Activity>> {
+    const response = await api.get('/staff/activities', { params });
+    return {
+      data: response.data.data,
+      pagination: response.data.pagination,
+    };
+  },
+
+  /**
    * Get all activities for an organization (paginated)
    */
   async getAllByOrganization(

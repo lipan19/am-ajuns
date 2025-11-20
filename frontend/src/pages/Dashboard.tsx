@@ -98,6 +98,28 @@ const Dashboard: React.FC = () => {
             </Box>
           )}
 
+          {/* Staff Actions - Show for ROLE_STAFF */}
+          {user?.roles?.includes('ROLE_STAFF') && (
+            <Box sx={{ mt: 4 }}>
+              <Typography variant="h6" gutterBottom>
+                {t('nav.staff')} {t('common.actions')}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                {t('activities.viewYourActivities')}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
+                <Button
+                  variant="contained"
+                  color="info"
+                  size="large"
+                  onClick={() => navigate('/staff/activities')}
+                >
+                  {t('activities.myActivities')}
+                </Button>
+              </Box>
+            </Box>
+          )}
+
           {/* Parent Actions - Show for ROLE_PARENT */}
           {user?.roles?.includes('ROLE_PARENT') && (
             <Box sx={{ mt: 4 }}>

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Activity;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -59,6 +60,42 @@ class ActivityRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('a')
             ->where('a.organization = :orgId')
             ->setParameter('orgId', $organizationId)
+            ->orderBy('a.name', 'ASC')
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize);
+
+        $items = $qb->getQuery()->getResult();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'pageSize' => $pageSize,
+            'totalPages' => (int) ceil($total / $pageSize),
+        ];
+    }
+
+    /**
+     * Find activities by staff member (paginated)
+     * 
+     * @return array{items: Activity[], total: int, page: int, pageSize: int, totalPages: int}
+     */
+    public function findByStaffMemberPaginated(User $staffMember, int $page = 1, int $pageSize = 20): array
+    {
+        // Count query
+        $countQb = $this->createQueryBuilder('a')
+            ->select('COUNT(DISTINCT a.id)')
+            ->innerJoin('a.staffAssignments', 'sa')
+            ->where('sa.staff = :staff')
+            ->setParameter('staff', $staffMember);
+        
+        $total = (int) $countQb->getQuery()->getSingleScalarResult();
+
+        // Data query with pagination
+        $qb = $this->createQueryBuilder('a')
+            ->innerJoin('a.staffAssignments', 'sa')
+            ->where('sa.staff = :staff')
+            ->setParameter('staff', $staffMember)
             ->orderBy('a.name', 'ASC')
             ->setFirstResult(($page - 1) * $pageSize)
             ->setMaxResults($pageSize);
