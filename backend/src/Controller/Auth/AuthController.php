@@ -307,6 +307,36 @@ class AuthController extends AbstractController
         }
     }
 
+    #[Route('/validate-reset-token', name: 'validate_reset_token', methods: ['GET'])]
+    public function validateResetToken(Request $request): JsonResponse
+    {
+        $token = $request->query->get('token');
+        
+        if (!$token) {
+            return $this->json([
+                'success' => false,
+                'valid' => false,
+                'message' => 'Token is required',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $resetToken = $this->passwordResetTokenRepository->findValidToken($token);
+        
+        if (!$resetToken) {
+            return $this->json([
+                'success' => true,
+                'valid' => false,
+                'message' => 'Invalid or expired reset token',
+            ]);
+        }
+
+        return $this->json([
+            'success' => true,
+            'valid' => true,
+            'message' => 'Token is valid',
+        ]);
+    }
+
     #[Route('/reset-password', name: 'reset_password', methods: ['POST'])]
     public function resetPassword(Request $request): JsonResponse
     {

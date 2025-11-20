@@ -18,7 +18,7 @@ security:
             security: false
 
         login:
-            pattern: ^/api/auth/(login|register|forgot-password|reset-password)
+            pattern: ^/api/auth/(login|register|forgot-password|reset-password|validate-reset-token)
             stateless: true
             security: false
 
@@ -35,6 +35,7 @@ security:
         - { path: ^/api/auth/register, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/forgot-password, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/reset-password, roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/validate-reset-token, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/logout, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/me, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/admin, roles: ROLE_ADMIN }

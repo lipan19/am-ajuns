@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link as RouterLink } from 'react-router-dom';
 import {
   Container,
@@ -9,6 +9,7 @@ import {
   Button,
   Link,
   Alert,
+  CircularProgress,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -24,8 +25,39 @@ const ResetPassword: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [validatingToken, setValidatingToken] = useState(true);
+  const [tokenValid, setTokenValid] = useState(false);
+  const [tokenError, setTokenError] = useState('');
 
-  if (!token) {
+  useEffect(() => {
+    const validateToken = async () => {
+      if (!token) {
+        setValidatingToken(false);
+        setTokenValid(false);
+        setTokenError(t('auth.invalidResetToken'));
+        return;
+      }
+
+      try {
+        const response = await api.get(`/auth/validate-reset-token?token=${token}`);
+        if (response.data.success && response.data.valid) {
+          setTokenValid(true);
+        } else {
+          setTokenValid(false);
+          setTokenError(response.data.message || t('auth.invalidResetToken'));
+        }
+      } catch {
+        setTokenValid(false);
+        setTokenError(t('auth.invalidResetToken'));
+      } finally {
+        setValidatingToken(false);
+      }
+    };
+
+    validateToken();
+  }, [token, t]);
+
+  if (validatingToken) {
     return (
       <Box
         sx={{
@@ -38,14 +70,51 @@ const ResetPassword: React.FC = () => {
       >
         <Container component="main" maxWidth="xs">
           <Paper elevation={3} sx={{ p: 4, width: '100%', textAlign: 'center' }}>
+            <CircularProgress sx={{ mb: 2 }} />
+            <Typography variant="body1">
+              {t('auth.validatingToken')}
+            </Typography>
+          </Paper>
+        </Container>
+      </Box>
+    );
+  }
+
+  if (!tokenValid) {
+    return (
+      <Box
+        sx={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'background.default',
+        }}
+      >
+        <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
+          <LanguageSwitcher />
+        </Box>
+        <Container component="main" maxWidth="xs">
+          <Paper elevation={3} sx={{ p: 4, width: '100%', textAlign: 'center' }}>
             <Typography variant="h5" color="error" gutterBottom>
-              {t('auth.invalidResetToken')}
+              {tokenError}
+            </Typography>
+            <Typography variant="body2" sx={{ mt: 2, mb: 3 }}>
+              {t('auth.forgotPasswordInstructions')}
             </Typography>
             <Button
               component={RouterLink}
-              to="/login"
+              to="/forgot-password"
               variant="contained"
-              sx={{ mt: 2 }}
+              sx={{ mt: 1, mr: 1 }}
+            >
+              {t('auth.sendResetLink')}
+            </Button>
+            <Button
+              component={RouterLink}
+              to="/login"
+              variant="outlined"
+              sx={{ mt: 1 }}
             >
               {t('auth.backToLogin')}
             </Button>
