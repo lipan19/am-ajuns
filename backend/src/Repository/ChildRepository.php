@@ -70,5 +70,25 @@ class ChildRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Check if a user can access a child (is a family member)
+     */
+    public function canUserAccessChild(User $user, Child $child): bool
+    {
+        // Admin can access all children
+        if (in_array('ROLE_ADMIN', $user->getRoles())) {
+            return true;
+        }
+
+        // Check if user is a family member of this child
+        foreach ($child->getFamilyMembers() as $familyMember) {
+            if ($familyMember->getFamilyMember()->getId()->equals($user->getId())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
 

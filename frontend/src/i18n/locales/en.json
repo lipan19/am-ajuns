@@ -62,11 +62,13 @@
     "submit": "Submit",
     "close": "Close",
     "actions": "Actions",
+    "add": "Add",
     "generalAdmin": "General Administrator",
     "organizationAdmin": "Organization Administrator",
     "showing": "Showing",
     "of": "of",
-    "noResults": "No results found"
+    "noResults": "No results found",
+    "years": "years"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -75,6 +77,7 @@
     "notifications": "Notifications",
     "settings": "Settings",
     "admin": "Admin",
+    "parent": "Parent",
     "organizations": "Organizations"
   },
   "activities": {
@@ -114,6 +117,70 @@
       "descriptionHelperText": "Provide a description of the activity (optional)",
       "locationHelperText": "Where does the activity take place? (optional)",
       "staffHelperText": "Search and select staff members to assign to this activity"
+    }
+  },
+  "children": {
+    "title": "My Children",
+    "children": "children",
+    "manageYourChildren": "Manage your children and their activities",
+    "addChild": "Add Child",
+    "editChild": "Edit Child",
+    "deleteChild": "Delete Child",
+    "noChildren": "No children found",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "dateOfBirth": "Date of Birth",
+    "age": "Age",
+    "familyMembers": "Family Members",
+    "activities": "Activities",
+    "deleteConfirmTitle": "Delete Child?",
+    "deleteConfirmMessage": "Are you sure you want to delete this child? This action cannot be undone.",
+    "deleteSuccess": "Child deleted successfully",
+    "createSuccess": "Child created successfully",
+    "updateSuccess": "Child updated successfully",
+    "loadError": "Failed to load children",
+    "createError": "Failed to create child",
+    "updateError": "Failed to update child",
+    "deleteError": "Failed to delete child",
+    "form": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "dateOfBirth": "Date of Birth",
+      "required": "This field is required",
+      "firstNameHelperText": "Enter the child's first name",
+      "lastNameHelperText": "Enter the child's last name",
+      "dateOfBirthHelperText": "Select the child's date of birth"
+    },
+    "familyMember": {
+      "add": "Add Family Member",
+      "remove": "Remove",
+      "email": "Email Address",
+      "relationship": "Relationship",
+      "canPickup": "Can Pickup",
+      "cannotPickup": "Cannot Pickup",
+      "isPrimary": "Primary Contact",
+      "addSuccess": "Family member added successfully",
+      "addError": "Failed to add family member",
+      "removeSuccess": "Family member removed successfully",
+      "removeError": "Failed to remove family member",
+      "emailHelperText": "Enter the full email address of the family member",
+      "relationships": {
+        "PARENT": "Parent",
+        "GRANDPARENT": "Grandparent",
+        "GUARDIAN": "Guardian",
+        "AUTHORIZED_PERSON": "Authorized Person",
+        "OTHER": "Other"
+      }
+    },
+    "enrollment": {
+      "enroll": "Enroll Child",
+      "unenroll": "Unenroll",
+      "enrollSuccess": "Child enrolled successfully",
+      "enrollError": "Failed to enroll child",
+      "unenrollSuccess": "Child unenrolled successfully",
+      "unenrollError": "Failed to unenroll child",
+      "selectChild": "Select a child to enroll",
+      "noChildrenToEnroll": "You don't have any children to enroll yet"
     }
   },
   "organizations": {

@@ -62,11 +62,13 @@
     "submit": "Trimite",
     "close": "Închide",
     "actions": "Acțiuni",
+    "add": "Adaugă",
     "generalAdmin": "Administrator General",
     "organizationAdmin": "Administrator Organizație",
     "showing": "Afișare",
     "of": "din",
-    "noResults": "Nu s-au găsit rezultate"
+    "noResults": "Nu s-au găsit rezultate",
+    "years": "ani"
   },
   "nav": {
     "dashboard": "Tablou de Bord",
@@ -75,6 +77,7 @@
     "notifications": "Notificări",
     "settings": "Setări",
     "admin": "Administrator",
+    "parent": "Părinte",
     "organizations": "Organizații"
   },
   "activities": {
@@ -114,6 +117,70 @@
       "descriptionHelperText": "Oferă o descriere a activității (opțional)",
       "locationHelperText": "Unde are loc activitatea? (opțional)",
       "staffHelperText": "Caută și selectează membrii personalului pentru a-i asigna la această activitate"
+    }
+  },
+  "children": {
+    "title": "Copiii Mei",
+    "children": "copii",
+    "manageYourChildren": "Gestionați copiii dumneavoastră și activitățile lor",
+    "addChild": "Adaugă Copil",
+    "editChild": "Editează Copil",
+    "deleteChild": "Șterge Copil",
+    "noChildren": "Nu au fost găsiți copii",
+    "firstName": "Prenume",
+    "lastName": "Nume",
+    "dateOfBirth": "Data Nașterii",
+    "age": "Vârstă",
+    "familyMembers": "Membri Familie",
+    "activities": "Activități",
+    "deleteConfirmTitle": "Ștergi Copilul?",
+    "deleteConfirmMessage": "Ești sigur că vrei să ștergi acest copil? Această acțiune nu poate fi anulată.",
+    "deleteSuccess": "Copil șters cu succes",
+    "createSuccess": "Copil creat cu succes",
+    "updateSuccess": "Copil actualizat cu succes",
+    "loadError": "Încărcarea copiilor a eșuat",
+    "createError": "Crearea copilului a eșuat",
+    "updateError": "Actualizarea copilului a eșuat",
+    "deleteError": "Ștergerea copilului a eșuat",
+    "form": {
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "dateOfBirth": "Data Nașterii",
+      "required": "Acest câmp este obligatoriu",
+      "firstNameHelperText": "Introdu prenumele copilului",
+      "lastNameHelperText": "Introdu numele copilului",
+      "dateOfBirthHelperText": "Selectează data nașterii copilului"
+    },
+    "familyMember": {
+      "add": "Adaugă Membru Familie",
+      "remove": "Elimină",
+      "email": "Adresă Email",
+      "relationship": "Relație",
+      "canPickup": "Poate Ridica",
+      "cannotPickup": "Nu Poate Ridica",
+      "isPrimary": "Contact Principal",
+      "addSuccess": "Membru familie adăugat cu succes",
+      "addError": "Adăugarea membrului familiei a eșuat",
+      "removeSuccess": "Membru familie eliminat cu succes",
+      "removeError": "Eliminarea membrului familiei a eșuat",
+      "emailHelperText": "Introdu adresa de email completă a membrului familiei",
+      "relationships": {
+        "PARENT": "Părinte",
+        "GRANDPARENT": "Bunic",
+        "GUARDIAN": "Tutore",
+        "AUTHORIZED_PERSON": "Persoană Autorizată",
+        "OTHER": "Altul"
+      }
+    },
+    "enrollment": {
+      "enroll": "Înscrie Copil",
+      "unenroll": "Retrage Înscriere",
+      "enrollSuccess": "Copil înscris cu succes",
+      "enrollError": "Înscrierea copilului a eșuat",
+      "unenrollSuccess": "Înscriere retrasă cu succes",
+      "unenrollError": "Retragerea înscrierii a eșuat",
+      "selectChild": "Selectează un copil pentru înscriere",
+      "noChildrenToEnroll": "Nu aveți încă copii pentru înscriere"
     }
   },
   "organizations": {

@@ -6,6 +6,7 @@ use App\Repository\ChildFamilyMemberRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ChildFamilyMemberRepository::class)]
@@ -31,6 +32,7 @@ class ChildFamilyMember
 
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
+    #[Groups(['child:read'])]
     private ?Uuid $id = null;
 
     #[ORM\ManyToOne(targetEntity: Child::class, inversedBy: 'familyMembers')]
@@ -39,15 +41,19 @@ class ChildFamilyMember
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['child:read'])]
     private ?User $familyMember = null;
 
     #[ORM\Column(length: 50)]
+    #[Groups(['child:read', 'child:write'])]
     private ?string $relationship = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['child:read', 'child:write'])]
     private bool $canPickup = true;
 
     #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['child:read'])]
     private bool $isPrimary = false;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]

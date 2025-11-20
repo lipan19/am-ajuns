@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ChildRepository::class)]
@@ -16,31 +17,40 @@ class Child
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
+    #[Groups(['child:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Groups(['child:read', 'child:write'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 100)]
+    #[Groups(['child:read', 'child:write'])]
     private ?string $lastName = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Groups(['child:read', 'child:write'])]
     private ?\DateTimeImmutable $dateOfBirth = null;
 
     #[ORM\Column(length: 500, nullable: true)]
+    #[Groups(['child:read', 'child:write'])]
     private ?string $photoUrl = null;
 
     #[ORM\OneToMany(targetEntity: ChildFamilyMember::class, mappedBy: 'child', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[Groups(['child:read'])]
     private Collection $familyMembers;
 
     #[ORM\ManyToMany(targetEntity: Activity::class, inversedBy: 'children')]
     #[ORM\JoinTable(name: 'child_activities')]
+    #[Groups(['child:read'])]
     private Collection $activities;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['child:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['child:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     public function __construct()

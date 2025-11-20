@@ -13,6 +13,9 @@ import OrganizationsList from './pages/OrganizationsList';
 import OrganizationForm from './pages/OrganizationForm';
 import ActivitiesList from './pages/ActivitiesList';
 import ActivityForm from './pages/ActivityForm';
+import MyChildren from './pages/MyChildren';
+import ChildForm from './pages/ChildForm';
+import ActivityView from './pages/ActivityView';
 import theme from './theme';
 import './i18n/config';
 
@@ -81,6 +84,38 @@ function App() {
               element={
                 <ProtectedRoute roles={['ROLE_ADMIN', 'ROLE_ORGANIZATION_ADMIN']}>
                   <ActivityForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/parent/children"
+              element={
+                <ProtectedRoute roles={['ROLE_PARENT']}>
+                  <MyChildren />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/parent/children/new"
+              element={
+                <ProtectedRoute roles={['ROLE_PARENT']}>
+                  <ChildForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/parent/children/:id/edit"
+              element={
+                <ProtectedRoute roles={['ROLE_PARENT']}>
+                  <ChildForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/activities/:id/view"
+              element={
+                <ProtectedRoute>
+                  <ActivityView />
                 </ProtectedRoute>
               }
             />
