@@ -1,0 +1,166 @@
+name: amajuns
+recipe: lamp
+config:
+  webroot: backend/public
+  php: '8.2'
+  database: postgres:15
+  xdebug: false
+
+services:
+  # PHP/Symfony Backend
+  appserver:
+    type: php:8.2
+    webroot: backend/public
+    overrides:
+      environment:
+        APP_ENV: dev
+        DATABASE_URL: postgres://postgres:postgres@database:5432/amajuns
+        JWT_SECRET_KEY: /app/backend/config/jwt/private.pem
+        JWT_PUBLIC_KEY: /app/backend/config/jwt/public.pem
+        JWT_PASSPHRASE: changeme
+        CORS_ALLOW_ORIGIN: ^https?://(localhost|.*\.lndo\.site)(:[0-9]+)?$
+    build_as_root:
+      - apt-get update -y
+      - apt-get install -y libpq-dev
+      - docker-php-ext-install pdo pdo_pgsql
+    build:
+      - cd /app/backend && composer install
+    ssl: true
+
+  # PostgreSQL Database
+  database:
+    type: postgres:15
+    portforward: 5433
+    creds:
+      user: postgres
+      password: postgres
+      database: amajuns
+
+  # Node.js for React Frontend
+  node:
+    type: node:18
+    overrides:
+      ports:
+        - '5173:5173'
+      environment:
+        VITE_API_URL: https://amajuns.lndo.site/api
+        VITE_ONESIGNAL_APP_ID: your_onesignal_app_id_here
+    build_as_root:
+      - npm install -g pnpm
+    build:
+      - cd /app/frontend && pnpm install
+    scanner: false
+    ssl: false
+
+  # MailHog for local email testing (optional)
+  mailhog:
+    type: mailhog
+    portforward: true
+    hogfrom:
+      - appserver
+
+proxy:
+  appserver:
+    - amajuns.lndo.site
+  node:
+    - node.amajuns.lndo.site:5173
+  mailhog:
+    - mail.amajuns.lndo.site
+
+tooling:
+  # Symfony/PHP commands
+  php:
+    service: appserver
+    cmd: php
+
+  composer:
+    service: appserver
+    cmd: composer
+
+  symfony:
+    service: appserver
+    cmd: php /app/backend/bin/console
+
+  # Database commands
+  psql:
+    service: database
+    cmd: psql -U postgres amajuns
+
+  db-import:
+    service: database
+    description: Import a database dump
+    cmd: /helpers/sql-import.sh
+    user: root
+    options:
+      file:
+        description: The database dump file to import
+        alias:
+          - f
+
+  # Node/Frontend commands (pnpm)
+  pnpm:
+    service: node
+    cmd: pnpm
+
+  node:
+    service: node
+    cmd: node
+
+  # Development servers
+  dev:frontend:
+    service: node
+    description: Start Vite dev server
+    cmd: cd /app/frontend && pnpm run dev -- --host 0.0.0.0
+
+  dev:backend:
+    service: appserver
+    description: Start Symfony dev server (if needed)
+    cmd: cd /app/backend && symfony server:start
+
+  # Testing commands
+  phpunit:
+    service: appserver
+    cmd: php /app/backend/bin/phpunit
+
+  test:frontend:
+    service: node
+    cmd: cd /app/frontend && pnpm run test
+
+  # Doctrine commands
+  doctrine:
+    service: appserver
+    cmd: php /app/backend/bin/console doctrine
+
+  make:migration:
+    service: appserver
+    cmd: php /app/backend/bin/console make:migration
+
+  migrate:
+    service: appserver
+    cmd: php /app/backend/bin/console doctrine:migrations:migrate
+
+  # Utility commands
+  logs:backend:
+    service: appserver
+    cmd: tail -f /app/backend/var/log/dev.log
+
+  cache:clear:
+    service: appserver
+    cmd: php /app/backend/bin/console cache:clear
+
+  # JWT key generation
+  jwt:generate:
+    service: appserver
+    description: Generate JWT keys
+    cmd: |
+      mkdir -p /app/backend/config/jwt
+      openssl genrsa -out /app/backend/config/jwt/private.pem -aes256 -passout pass:changeme 4096
+      openssl rsa -pubout -in /app/backend/config/jwt/private.pem -out /app/backend/config/jwt/public.pem -passin pass:changeme
+      chmod 644 /app/backend/config/jwt/private.pem
+      chmod 644 /app/backend/config/jwt/public.pem
+
+events:
+  post-start:
+    - appserver: echo "Backend running at https://amajuns.lndo.site"
+    - node: echo "Frontend dev server: Run 'lando dev:frontend' then visit http://node.amajuns.lndo.site:5173"
+    - appserver: cd /app/backend && php bin/console doctrine:database:create --if-not-exists || true
