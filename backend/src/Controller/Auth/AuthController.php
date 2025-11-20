@@ -134,6 +134,15 @@ class AuthController extends AbstractController
                 ], Response::HTTP_BAD_REQUEST);
             }
 
+            // Additional security check: prevent ADMIN role registration
+            if ($registerRequest->role === 'ROLE_ADMIN' ||
+                !in_array($registerRequest->role, ['ROLE_PARENT', 'ROLE_STAFF'])) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid role. Only PARENT and STAFF roles can be registered.',
+                ], Response::HTTP_FORBIDDEN);
+            }
+
             // Check if email already exists
             if ($this->userRepository->findOneByEmail($registerRequest->email)) {
                 return $this->json([

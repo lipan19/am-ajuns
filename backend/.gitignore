@@ -7,3 +7,6 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+/backend/var/*
+/backend/vendor/*
