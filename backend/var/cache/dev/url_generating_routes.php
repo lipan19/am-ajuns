@@ -4,4 +4,10 @@
 
 return [
     '_preview_error' => [['code', '_format'], ['_controller' => 'error_controller::preview', '_format' => 'html'], ['code' => '\\d+'], [['variable', '.', '[^/]++', '_format', true], ['variable', '/', '\\d+', 'code', true], ['text', '/_error']], [], [], []],
+    'api_auth_register' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::register'], [], [['text', '/api/auth/register']], [], [], []],
+    'api_auth_me' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::me'], [], [['text', '/api/auth/me']], [], [], []],
+    'api_auth_logout' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::logout'], [], [['text', '/api/auth/logout']], [], [], []],
+    'App\Controller\Auth\AuthController::register' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::register'], [], [['text', '/api/auth/register']], [], [], []],
+    'App\Controller\Auth\AuthController::me' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::me'], [], [['text', '/api/auth/me']], [], [], []],
+    'App\Controller\Auth\AuthController::logout' => [[], ['_controller' => 'App\\Controller\\Auth\\AuthController::logout'], [], [['text', '/api/auth/logout']], [], [], []],
 ];

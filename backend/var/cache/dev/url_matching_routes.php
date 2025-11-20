@@ -8,6 +8,9 @@
 return [
     false, // $matchHost
     [ // $staticRoutes
+        '/api/auth/register' => [[['_route' => 'api_auth_register', '_controller' => 'App\\Controller\\Auth\\AuthController::register'], null, ['POST' => 0], null, false, false, null]],
+        '/api/auth/me' => [[['_route' => 'api_auth_me', '_controller' => 'App\\Controller\\Auth\\AuthController::me'], null, ['GET' => 0], null, false, false, null]],
+        '/api/auth/logout' => [[['_route' => 'api_auth_logout', '_controller' => 'App\\Controller\\Auth\\AuthController::logout'], null, ['POST' => 0], null, false, false, null]],
     ],
     [ // $regexpList
         0 => '{^(?'
