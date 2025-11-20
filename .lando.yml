@@ -2,19 +2,19 @@ name: amajuns
 recipe: lamp
 config:
   webroot: backend/public
-  php: '8.2'
-  database: postgres:15
+  php: '8.4'
+  database: postgres:17
   xdebug: false
 
 services:
   # PHP/Symfony Backend
   appserver:
-    type: php:8.2
+    type: php:8.4
     webroot: backend/public
     overrides:
       environment:
         APP_ENV: dev
-        DATABASE_URL: postgres://postgres:postgres@database:5432/amajuns
+        DATABASE_URL: postgresql://postgres:postgres@database:5432/amajuns?serverVersion=17&charset=utf8
         JWT_SECRET_KEY: /app/backend/config/jwt/private.pem
         JWT_PUBLIC_KEY: /app/backend/config/jwt/public.pem
         JWT_PASSPHRASE: changeme
@@ -29,7 +29,7 @@ services:
 
   # PostgreSQL Database
   database:
-    type: postgres:15
+    type: postgres:17
     portforward: 5433
     creds:
       user: postgres
@@ -162,5 +162,5 @@ tooling:
 events:
   post-start:
     - appserver: echo "Backend running at https://amajuns.lndo.site"
-    - node: echo "Frontend dev server: Run 'lando dev:frontend' then visit http://node.amajuns.lndo.site:5173"
+    - node: echo "Frontend dev server - Run lando dev:frontend then visit http://node.amajuns.lndo.site:5173"
     - appserver: cd /app/backend && php bin/console doctrine:database:create --if-not-exists || true
