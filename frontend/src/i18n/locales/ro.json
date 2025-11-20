@@ -137,6 +137,7 @@
     "title": "Copiii Mei",
     "children": "copii",
     "manageYourChildren": "Gestionați copiii dumneavoastră și activitățile lor",
+    "todayActivities": "Activitățile de Astăzi",
     "addChild": "Adaugă Copil",
     "editChild": "Editează Copil",
     "deleteChild": "Șterge Copil",
@@ -196,6 +197,27 @@
       "selectChild": "Selectează un copil pentru înscriere",
       "noChildrenToEnroll": "Nu aveți încă copii pentru înscriere"
     }
+  },
+  "notifications": {
+    "enableTitle": "Activează Notificările Push",
+    "enableDescription": "Primește notificări când părinții sosesc pentru a ridica copiii",
+    "enable": "Activează"
+  },
+  "pickup": {
+    "todayActivities": "Activitățile de Astăzi",
+    "todayActivitiesDescription": "Solicitați ridicarea copiilor de la activitățile de astăzi",
+    "noActivitiesToday": "Nicio activitate programată pentru astăzi",
+    "noActivitiesTodayDescription": "Copiii dumneavoastră nu au activități programate pentru astăzi",
+    "requestPickup": "Solicită Ridicare",
+    "requested": "Ridicare Solicitată",
+    "pickupRequests": "Solicitări de Ridicare",
+    "requestedBy": "Solicitat de",
+    "pending": "În Așteptare",
+    "notificationsOn": "Notificări ACTIVATE",
+    "notificationsOff": "Notificări DEZACTIVATE",
+    "loadError": "Încărcarea activităților a eșuat",
+    "requestError": "Solicitarea de ridicare a eșuat",
+    "notificationToggleError": "Comutarea notificărilor a eșuat"
   },
   "organizations": {
     "title": "Organizații",

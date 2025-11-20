@@ -20,13 +20,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
-    #[Groups(['user:read', 'organization:read', 'child:read'])]
+    #[Groups(['user:read', 'organization:read', 'child:read', 'activity:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Email]
-    #[Groups(['user:read', 'organization:read', 'child:read'])]
+    #[Groups(['user:read', 'organization:read', 'child:read', 'activity:read'])]
     private ?string $email = null;
 
     /**
@@ -45,18 +45,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
-    #[Groups(['user:read', 'organization:read', 'activity:read', 'child:read'])]
+    #[Groups(['user:read', 'organization:read', 'activity:read', 'child:read', 'pickup:read'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
-    #[Groups(['user:read', 'organization:read', 'activity:read', 'child:read'])]
+    #[Groups(['user:read', 'organization:read', 'activity:read', 'child:read', 'pickup:read'])]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     #[Assert\Length(max: 20)]
-    #[Groups(['user:read', 'organization:read', 'child:read'])]
+    #[Groups(['user:read', 'organization:read', 'child:read', 'activity:read'])]
     private ?string $phone = null;
 
     #[ORM\Column(length: 10)]

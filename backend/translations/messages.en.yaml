@@ -8,3 +8,7 @@ email:
     ignore: 'If you did not request a password reset, please ignore this email.'
     footer: 'Am Ajuns - Parent Pickup Notification System'
 
+notification:
+  pickup_title: 'Pickup Request'
+  parent_arrived: '%parentName% is here to pick up %childName% from %activityName%'
+

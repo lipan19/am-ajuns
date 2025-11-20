@@ -132,6 +132,14 @@ const Dashboard: React.FC = () => {
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
                 <Button
                   variant="contained"
+                  color="warning"
+                  size="large"
+                  onClick={() => navigate('/parent/today-activities')}
+                >
+                  {t('pickup.todayActivities')}
+                </Button>
+                <Button
+                  variant="contained"
                   color="secondary"
                   size="large"
                   onClick={() => navigate('/parent/children')}

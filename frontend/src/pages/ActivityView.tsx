@@ -36,12 +36,17 @@ import {
   ChildCare as ChildIcon,
   School as SchoolIcon,
   Share as ShareIcon,
+  Notifications as NotificationsIcon,
+  NotificationsActive as NotificationsActiveIcon,
+  NotificationsOff as NotificationsOffIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { childService } from '../services/child.service';
+import { pickupService } from '../services/pickup.service';
 import type { Child } from '../services/child.service';
+import type { PickupRequest } from '../services/pickup.service';
 
 interface StaffMember {
   id: string;
@@ -102,12 +107,18 @@ const ActivityView: React.FC = () => {
   const [enrollDialogOpen, setEnrollDialogOpen] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
+  const [pickupRequests, setPickupRequests] = useState<PickupRequest[]>([]);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [togglingNotifications, setTogglingNotifications] = useState(false);
 
   useEffect(() => {
     if (id) {
       loadActivity(id);
       if (user?.roles?.includes('ROLE_PARENT')) {
         loadMyChildren();
+      }
+      if (user?.roles?.includes('ROLE_STAFF')) {
+        loadPickupRequests(id);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,12 +130,34 @@ const ActivityView: React.FC = () => {
       setError(null);
       const data = await childService.getActivity(activityId);
       setActivity(data);
+      
+      // Check if current user is staff and has notifications enabled
+      if (user?.roles?.includes('ROLE_STAFF') && data.staffAssignments) {
+        console.log('data.staffAssignments', data.staffAssignments);
+        console.log('user.id', user.id);
+        const myAssignment = data.staffAssignments.find(
+          (assignment: StaffMember) => assignment.staff.id === user.id
+        );
+        console.log('myAssignment', myAssignment);
+        if (myAssignment && 'notificationsEnabled' in myAssignment) {
+          setNotificationsEnabled((myAssignment as { notificationsEnabled?: boolean }).notificationsEnabled || false);
+        }
+      }
     } catch (err: unknown) {
       console.error('Failed to load activity:', err);
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || t('activities.loadError'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadPickupRequests = async (activityId: string) => {
+    try {
+      const requests = await pickupService.getActivityRequests(activityId);
+      setPickupRequests(requests);
+    } catch (err: unknown) {
+      console.error('Failed to load pickup requests:', err);
     }
   };
 
@@ -159,6 +192,29 @@ const ActivityView: React.FC = () => {
 
   const handleEnrollClick = () => {
     setEnrollDialogOpen(true);
+  };
+
+  const handleToggleNotifications = async () => {
+    if (!id) return;
+    
+    try {
+      setTogglingNotifications(true);
+      setError(null);
+      
+      if (notificationsEnabled) {
+        await pickupService.unsubscribe(id);
+        setNotificationsEnabled(false);
+      } else {
+        await pickupService.subscribe(id);
+        setNotificationsEnabled(true);
+      }
+    } catch (err: unknown) {
+      console.error('Failed to toggle notifications:', err);
+      const error = err as { response?: { data?: { message?: string } } };
+      setError(error.response?.data?.message || t('pickup.notificationToggleError'));
+    } finally {
+      setTogglingNotifications(false);
+    }
   };
 
   const handleShare = async () => {
@@ -296,6 +352,18 @@ const ActivityView: React.FC = () => {
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>
+                  {user?.roles?.includes('ROLE_STAFF') && (
+                    <Button
+                      variant={notificationsEnabled ? 'contained' : 'outlined'}
+                      startIcon={togglingNotifications ? <CircularProgress size={20} /> : (notificationsEnabled ? <NotificationsActiveIcon /> : <NotificationsOffIcon />)}
+                      onClick={handleToggleNotifications}
+                      size="large"
+                      color={notificationsEnabled ? 'success' : 'inherit'}
+                      disabled={togglingNotifications}
+                    >
+                      {notificationsEnabled ? t('pickup.notificationsOn') : t('pickup.notificationsOff')}
+                    </Button>
+                  )}
                   {isAdminOrStaff && (
                     <Button
                       variant="outlined"
@@ -341,6 +409,52 @@ const ActivityView: React.FC = () => {
                 </Box>
               )}
             </Paper>
+
+            {/* Pickup Requests Section - Staff Only */}
+            {user?.roles?.includes('ROLE_STAFF') && pickupRequests.length > 0 && (
+              <Paper sx={{ p: 3, mb: 3, bgcolor: 'warning.50', borderLeft: 4, borderColor: 'warning.main' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                  <NotificationsIcon sx={{ mr: 1, color: 'warning.main' }} />
+                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                    {t('pickup.pickupRequests')} ({pickupRequests.length})
+                  </Typography>
+                </Box>
+                <List>
+                  {pickupRequests.map((request, index) => (
+                    <React.Fragment key={request.id}>
+                      {index > 0 && <Divider />}
+                      <ListItem sx={{ px: 0, py: 2 }}>
+                        <Avatar sx={{ mr: 2, bgcolor: 'warning.main' }}>
+                          {request.child.firstName[0]}{request.child.lastName[0]}
+                        </Avatar>
+                        <ListItemText
+                          primary={
+                            <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+                              {request.child.firstName} {request.child.lastName}
+                            </Typography>
+                          }
+                          secondary={
+                            <Box component="span" sx={{ display: 'block' }}>
+                              <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block' }}>
+                                {t('pickup.requestedBy')}: {request.requestedBy.firstName} {request.requestedBy.lastName}
+                              </Typography>
+                              <Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                {new Date(request.requestedAt).toLocaleTimeString()}
+                              </Typography>
+                            </Box>
+                          }
+                        />
+                        <Chip
+                          label={t('pickup.pending')}
+                          color="warning"
+                          size="small"
+                        />
+                      </ListItem>
+                    </React.Fragment>
+                  ))}
+                </List>
+              </Paper>
+            )}
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
               {/* Staff Section */}

@@ -7,6 +7,8 @@ parameters:
     app.frontend_url: '%env(FRONTEND_URL)%'
     app.pagination.default_page_size: '%env(int:default:pagination_default_page_size:PAGINATION_DEFAULT_PAGE_SIZE)%'
     pagination_default_page_size: 10
+    app.onesignal.app_id: '%env(ONESIGNAL_APP_ID)%'
+    app.onesignal.rest_api_key: '%env(ONESIGNAL_REST_API_KEY)%'
 
 services:
     # default configuration for services in *this* file
@@ -41,3 +43,8 @@ services:
     App\Controller\Staff\StaffActivityController:
         arguments:
             $defaultPageSize: '%app.pagination.default_page_size%'
+
+    App\Service\OneSignalService:
+        arguments:
+            $appId: '%app.onesignal.app_id%'
+            $restApiKey: '%app.onesignal.rest_api_key%'

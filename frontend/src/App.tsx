@@ -3,6 +3,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import NotificationPermissionBanner from './components/NotificationPermissionBanner';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
@@ -17,6 +18,7 @@ import MyChildren from './pages/MyChildren';
 import ChildForm from './pages/ChildForm';
 import ActivityView from './pages/ActivityView';
 import MyActivities from './pages/MyActivities';
+import TodayActivities from './pages/TodayActivities';
 import theme from './theme';
 import './i18n/config';
 
@@ -26,6 +28,7 @@ function App() {
       <CssBaseline />
       <AuthProvider>
         <Router>
+          <NotificationPermissionBanner />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -125,6 +128,14 @@ function App() {
               element={
                 <ProtectedRoute roles={['ROLE_STAFF']}>
                   <MyActivities />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/parent/today-activities"
+              element={
+                <ProtectedRoute roles={['ROLE_PARENT']}>
+                  <TodayActivities />
                 </ProtectedRoute>
               }
             />

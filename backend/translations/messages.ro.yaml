@@ -8,3 +8,7 @@ email:
     ignore: 'Dacă nu ai solicitat resetarea parolei, te rugăm să ignori acest email.'
     footer: 'Am Ajuns - Sistem de Notificare pentru Ridicarea Copiilor'
 
+notification:
+  pickup_title: 'Cerere de Ridicare'
+  parent_arrived: '%parentName% a sosit pentru a ridica pe %childName% de la %activityName%'
+

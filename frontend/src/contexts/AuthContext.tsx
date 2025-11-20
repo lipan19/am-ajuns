@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import authService from '../services/auth.service';
 import type { User, LoginRequest, RegisterRequest } from '../services/auth.service';
+import { oneSignalService } from '../services/onesignal.service';
 
 interface AuthContextType {
   user: User | null;
@@ -28,17 +29,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const initAuth = async () => {
       const token = authService.getToken();
       console.log('[AuthContext] Initializing auth, token exists:', !!token);
-      
+
       if (token) {
         try {
           // Verify token is still valid
           console.log('[AuthContext] Verifying token with /auth/me');
           const response = await authService.me();
           console.log('[AuthContext] /auth/me response:', response);
-          
+
           if (response.success && response.user) {
             setUser(response.user);
             console.log('[AuthContext] User authenticated:', response.user.email);
+
+            // Initialize OneSignal for authenticated users
+            await initializeOneSignal(response.user);
           } else {
             // Token invalid, clear everything
             console.warn('[AuthContext] Token verification failed, logging out');
@@ -61,6 +65,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     initAuth();
   }, []);
 
+  // Initialize OneSignal when user logs in
+  const initializeOneSignal = async (currentUser: User) => {
+    if (!oneSignalService.isSupported()) {
+      console.log('[OneSignal] Push notifications not supported');
+      return;
+    }
+
+    try {
+      await oneSignalService.initialize();
+      await oneSignalService.loginUser(currentUser.id);
+      console.log('[OneSignal] Initialized and logged in user');
+    } catch (error) {
+      console.error('[OneSignal] Failed to initialize:', error);
+      // Don't throw - OneSignal failure shouldn't break the app
+      console.warn('[OneSignal] App will continue without push notification support');
+    }
+  };
+
   const login = async (data: LoginRequest) => {
     const response = await authService.login(data);
     if (!response.success) {
@@ -68,23 +90,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
     if (response.user) {
       setUser(response.user);
+      // Initialize OneSignal after login
+      await initializeOneSignal(response.user);
     }
   };
 
   const register = async (data: RegisterRequest) => {
     const response = await authService.register(data);
     if (!response.success) {
-      const errorMessage = response.errors 
+      const errorMessage = response.errors
         ? Object.values(response.errors).join(', ')
         : response.message || 'Registration failed';
       throw new Error(errorMessage);
     }
     if (response.user) {
       setUser(response.user);
+      // Initialize OneSignal after registration
+      await initializeOneSignal(response.user);
     }
   };
 
   const logout = async () => {
+    // Logout from OneSignal
+    await oneSignalService.logoutUser();
     await authService.logout();
     setUser(null);
   };

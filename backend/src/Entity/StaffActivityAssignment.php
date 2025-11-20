@@ -33,6 +33,10 @@ class StaffActivityAssignment
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $isNotificationsActive = false;
 
+    #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['activity:read'])]
+    private bool $notificationsEnabled = false;
+
     #[ORM\Column(type: Types::TIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $notificationStartTime = null;
 
@@ -147,6 +151,17 @@ class StaffActivityAssignment
         $endTime = $this->notificationEndTime->format('H:i:s');
 
         return $currentTime >= $startTime && $currentTime <= $endTime;
+    }
+
+    public function isNotificationsEnabled(): bool
+    {
+        return $this->notificationsEnabled;
+    }
+
+    public function setNotificationsEnabled(bool $notificationsEnabled): static
+    {
+        $this->notificationsEnabled = $notificationsEnabled;
+        return $this;
     }
 
     public function getAssignedAt(): ?\DateTimeImmutable

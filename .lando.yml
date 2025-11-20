@@ -44,9 +44,6 @@ services:
     overrides:
       ports:
         - '5173:5173'
-      environment:
-        VITE_API_URL: https://amajuns.lndo.site/api
-        VITE_ONESIGNAL_APP_ID: your_onesignal_app_id_here
     build_as_root:
       - npm install -g pnpm
     build:
