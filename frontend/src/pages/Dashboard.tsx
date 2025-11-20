@@ -8,6 +8,7 @@ import {
   AppBar,
   Toolbar,
   IconButton,
+  Button,
 } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useTranslation } from 'react-i18next';
@@ -64,10 +65,29 @@ const Dashboard: React.FC = () => {
           </Box>
 
           <Box sx={{ mt: 4 }}>
-            <Typography variant="body1" color="text.secondary">
+            <Typography variant="body1" color="text.secondary" gutterBottom>
               🚧 Dashboard content is under development. More features coming soon!
             </Typography>
           </Box>
+
+          {/* Admin Actions */}
+          {user?.roles?.includes('ROLE_ADMIN') && (
+            <Box sx={{ mt: 4 }}>
+              <Typography variant="h6" gutterBottom>
+                {t('nav.admin')}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => navigate('/admin/organizations')}
+                >
+                  {t('organizations.viewOrganizations')}
+                </Button>
+              </Box>
+            </Box>
+          )}
         </Paper>
       </Container>
     </Box>

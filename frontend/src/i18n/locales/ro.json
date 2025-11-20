@@ -66,7 +66,38 @@
     "activities": "Activități",
     "notifications": "Notificări",
     "settings": "Setări",
-    "admin": "Administrator"
+    "admin": "Administrator",
+    "organizations": "Organizații"
+  },
+  "organizations": {
+    "title": "Organizații",
+    "addOrganization": "Adaugă Organizație",
+    "editOrganization": "Editează Organizație",
+    "deleteOrganization": "Șterge Organizație",
+    "viewOrganizations": "Vezi Organizațiile",
+    "noOrganizations": "Nu au fost găsite organizații",
+    "name": "Nume Organizație",
+    "address": "Adresă",
+    "phone": "Telefon",
+    "email": "Email",
+    "admin": "Administrator",
+    "createdAt": "Creat",
+    "deleteConfirmTitle": "Ștergi Organizația?",
+    "deleteConfirmMessage": "Ești sigur că vrei să ștergi această organizație? Această acțiune nu poate fi anulată și va șterge și toate activitățile asociate.",
+    "deleteSuccess": "Organizație ștearsă cu succes",
+    "createSuccess": "Organizație creată cu succes",
+    "updateSuccess": "Organizație actualizată cu succes",
+    "loadError": "Încărcarea organizațiilor a eșuat",
+    "createError": "Crearea organizației a eșuat",
+    "updateError": "Actualizarea organizației a eșuat",
+    "deleteError": "Ștergerea organizației a eșuat",
+    "formTitle": "Detalii Organizație",
+    "required": "Acest câmp este obligatoriu",
+    "namePlaceholder": "Introdu numele organizației",
+    "addressPlaceholder": "Introdu adresa",
+    "phonePlaceholder": "+40 123 456 789",
+    "emailPlaceholder": "organizatie@exemplu.ro",
+    "selectAdmin": "Selectează un administrator"
   }
 }
 

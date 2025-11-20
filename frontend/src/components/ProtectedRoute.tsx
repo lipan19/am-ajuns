@@ -6,9 +6,10 @@ import { CircularProgress, Box } from '@mui/material';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   roles?: string[];
+  requireAdmin?: boolean;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles }) => {
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles, requireAdmin }) => {
   const { user, loading, isAuthenticated } = useAuth();
 
   if (loading) {
@@ -26,6 +27,14 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles }) => {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Check if admin role is required
+  if (requireAdmin) {
+    const isAdmin = user?.roles?.includes('ROLE_ADMIN');
+    if (!isAdmin) {
+      return <Navigate to="/unauthorized" replace />;
+    }
   }
 
   // Check role-based access

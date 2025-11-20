@@ -9,6 +9,8 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Unauthorized from './pages/Unauthorized';
+import OrganizationsList from './pages/OrganizationsList';
+import OrganizationForm from './pages/OrganizationForm';
 import theme from './theme';
 import './i18n/config';
 
@@ -29,6 +31,30 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <OrganizationsList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations/:id/edit"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <OrganizationForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/organizations/new"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <OrganizationForm />
                 </ProtectedRoute>
               }
             />

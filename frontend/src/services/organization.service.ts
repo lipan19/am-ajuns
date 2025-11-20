@@ -1,0 +1,76 @@
+import api from './api';
+
+export interface Organization {
+  id: string;
+  name: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  admin: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    roles: string[];
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOrganizationRequest {
+  name: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  adminId: string;
+}
+
+export interface UpdateOrganizationRequest {
+  name?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  adminId?: string;
+}
+
+export const organizationService = {
+  /**
+   * Get all organizations
+   */
+  async getAll(): Promise<Organization[]> {
+    const response = await api.get('/admin/organizations');
+    return response.data.data;
+  },
+
+  /**
+   * Get a single organization by ID
+   */
+  async getById(id: string): Promise<Organization> {
+    const response = await api.get(`/admin/organizations/${id}`);
+    return response.data.data;
+  },
+
+  /**
+   * Create a new organization
+   */
+  async create(data: CreateOrganizationRequest): Promise<Organization> {
+    const response = await api.post('/admin/organizations', data);
+    return response.data.data;
+  },
+
+  /**
+   * Update an existing organization
+   */
+  async update(id: string, data: UpdateOrganizationRequest): Promise<Organization> {
+    const response = await api.put(`/admin/organizations/${id}`, data);
+    return response.data.data;
+  },
+
+  /**
+   * Delete an organization
+   */
+  async delete(id: string): Promise<void> {
+    await api.delete(`/admin/organizations/${id}`);
+  },
+};
+

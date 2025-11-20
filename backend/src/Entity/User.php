@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -19,17 +20,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Email]
+    #[Groups(['user:read', 'organization:read'])]
     private ?string $email = null;
 
     /**
      * @var list<string> The user roles
      */
     #[ORM\Column(type: Types::JSON)]
+    #[Groups(['user:read', 'organization:read'])]
     private array $roles = [];
 
     /**
@@ -41,32 +45,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     #[Assert\Length(max: 20)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?string $phone = null;
 
     #[ORM\Column(length: 10)]
     #[Assert\NotBlank]
     #[Assert\Choice(choices: ['en', 'ro'])]
+    #[Groups(['user:read', 'organization:read'])]
     private string $locale = 'en';
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $oneSignalPlayerId = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['user:read', 'organization:read'])]
     private bool $isActive = true;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['user:read', 'organization:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     public function __construct()
