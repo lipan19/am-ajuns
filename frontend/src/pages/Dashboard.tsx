@@ -1,0 +1,78 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Container,
+  Box,
+  Typography,
+  Paper,
+  AppBar,
+  Toolbar,
+  IconButton,
+} from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+
+const Dashboard: React.FC = () => {
+  const { t } = useTranslation();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  return (
+    <Box sx={{ flexGrow: 1 }}>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            {t('app.name')}
+          </Typography>
+          <LanguageSwitcher />
+          <IconButton
+            color="inherit"
+            onClick={handleLogout}
+            aria-label="logout"
+          >
+            <LogoutIcon />
+          </IconButton>
+        </Toolbar>
+      </AppBar>
+
+      <Container maxWidth="lg" sx={{ mt: 4 }}>
+        <Paper elevation={2} sx={{ p: 4 }}>
+          <Typography variant="h4" gutterBottom>
+            {t('nav.dashboard')}
+          </Typography>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            Welcome, {user?.fullName || user?.firstName}!
+          </Typography>
+          
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="body1" paragraph>
+              <strong>Email:</strong> {user?.email}
+            </Typography>
+            <Typography variant="body1" paragraph>
+              <strong>Role:</strong> {user?.roles?.filter(r => r !== 'ROLE_USER').join(', ')}
+            </Typography>
+            <Typography variant="body1" paragraph>
+              <strong>Locale:</strong> {user?.locale}
+            </Typography>
+          </Box>
+
+          <Box sx={{ mt: 4 }}>
+            <Typography variant="body1" color="text.secondary">
+              🚧 Dashboard content is under development. More features coming soon!
+            </Typography>
+          </Box>
+        </Paper>
+      </Container>
+    </Box>
+  );
+};
+
+export default Dashboard;
+

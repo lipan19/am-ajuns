@@ -38,7 +38,7 @@ services:
 
   # Node.js for React Frontend
   node:
-    type: node:18
+    type: node:20
     overrides:
       ports:
         - '5173:5173'

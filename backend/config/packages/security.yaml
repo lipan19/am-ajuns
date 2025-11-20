@@ -17,8 +17,8 @@ security:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
 
-        auth:
-            pattern: ^/api/auth
+        login:
+            pattern: ^/api/auth/(login|register)
             stateless: true
             security: false
 
@@ -33,7 +33,8 @@ security:
     access_control:
         - { path: ^/api/auth/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/register, roles: PUBLIC_ACCESS }
-        - { path: ^/api/auth/refresh, roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/logout, roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/me, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api/staff, roles: ROLE_STAFF }
         - { path: ^/api/family, roles: ROLE_PARENT }

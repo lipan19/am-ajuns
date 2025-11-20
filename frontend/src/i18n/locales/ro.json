@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "Am Ajuns",
+    "tagline": "Sistem de Notificare pentru Ridicarea Copiilor"
+  },
+  "auth": {
+    "login": "Autentificare",
+    "register": "Înregistrare",
+    "logout": "Deconectare",
+    "email": "Email",
+    "password": "Parolă",
+    "firstName": "Prenume",
+    "lastName": "Nume",
+    "phone": "Telefon",
+    "role": "Rol",
+    "parent": "Părinte",
+    "staff": "Personal",
+    "loginTitle": "Autentificare în Am Ajuns",
+    "registerTitle": "Creează un Cont",
+    "loginButton": "Autentificare",
+    "registerButton": "Înregistrare",
+    "noAccount": "Nu ai un cont?",
+    "hasAccount": "Ai deja un cont?",
+    "signUpLink": "Înregistrează-te",
+    "signInLink": "Autentifică-te",
+    "loginSuccess": "Autentificare reușită!",
+    "registerSuccess": "Înregistrare reușită!",
+    "loginError": "Email sau parolă invalidă",
+    "registerError": "Înregistrarea a eșuat. Te rugăm să încerci din nou.",
+    "required": "Acest câmp este obligatoriu",
+    "invalidEmail": "Adresă de email invalidă",
+    "passwordMinLength": "Parola trebuie să aibă cel puțin 6 caractere",
+    "selectRole": "Selectează rolul tău"
+  },
+  "common": {
+    "loading": "Se încarcă...",
+    "error": "A apărut o eroare",
+    "success": "Succes",
+    "cancel": "Anulează",
+    "save": "Salvează",
+    "delete": "Șterge",
+    "edit": "Editează",
+    "back": "Înapoi",
+    "next": "Următorul",
+    "submit": "Trimite",
+    "close": "Închide"
+  },
+  "nav": {
+    "dashboard": "Tablou de Bord",
+    "children": "Copii",
+    "activities": "Activități",
+    "notifications": "Notificări",
+    "settings": "Setări",
+    "admin": "Administrator"
+  }
+}
+
