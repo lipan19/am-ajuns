@@ -20,7 +20,7 @@ class AuthControllerTest extends WebTestCase
 
     private function cleanupTestUsers(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $entityManager = $client->getContainer()->get('doctrine')->getManager();
         $userRepository = $entityManager->getRepository(User::class);
 
@@ -41,11 +41,12 @@ class AuthControllerTest extends WebTestCase
 
     public function testRegisterSuccess(): void
     {
-        $client = static::createClient();
+        $email = 'newuser-' . uniqid() . '@example.com';
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'newuser@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
             'firstName' => 'John',
             'lastName' => 'Doe',
@@ -63,7 +64,7 @@ class AuthControllerTest extends WebTestCase
         $this->assertArrayHasKey('user', $responseData);
         $this->assertArrayHasKey('token', $responseData);
 
-        $this->assertEquals('newuser@example.com', $responseData['user']['email']);
+        $this->assertEquals($email, $responseData['user']['email']);
         $this->assertEquals('John', $responseData['user']['firstName']);
         $this->assertEquals('Doe', $responseData['user']['lastName']);
         $this->assertContains('ROLE_PARENT', $responseData['user']['roles']);
@@ -71,13 +72,14 @@ class AuthControllerTest extends WebTestCase
 
     public function testRegisterWithDuplicateEmail(): void
     {
-        $client = static::createClient();
+        $email = 'duplicate-' . uniqid() . '@example.com';
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
 
         // Create first user
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
             'firstName' => 'John',
             'lastName' => 'Doe',
@@ -91,7 +93,7 @@ class AuthControllerTest extends WebTestCase
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'AnotherPass123!',
             'firstName' => 'Jane',
             'lastName' => 'Smith',
@@ -108,7 +110,7 @@ class AuthControllerTest extends WebTestCase
 
     public function testRegisterWithInvalidData(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
@@ -130,13 +132,14 @@ class AuthControllerTest extends WebTestCase
 
     public function testLoginSuccess(): void
     {
-        $client = static::createClient();
+        $email = 'login-' . uniqid() . '@example.com';
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
 
         // First create a user
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
             'firstName' => 'John',
             'lastName' => 'Doe',
@@ -148,7 +151,7 @@ class AuthControllerTest extends WebTestCase
         $client->request('POST', '/api/auth/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
         ]));
 
@@ -163,13 +166,14 @@ class AuthControllerTest extends WebTestCase
 
     public function testLoginWithInvalidCredentials(): void
     {
-        $client = static::createClient();
+        $email = 'invalid-' . uniqid() . '@example.com';
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
 
         // First create a user
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
             'firstName' => 'John',
             'lastName' => 'Doe',
@@ -181,7 +185,7 @@ class AuthControllerTest extends WebTestCase
         $client->request('POST', '/api/auth/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'WrongPassword123!',
         ]));
 
@@ -194,7 +198,7 @@ class AuthControllerTest extends WebTestCase
 
     public function testLoginWithNonexistentUser(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('POST', '/api/auth/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
@@ -211,12 +215,15 @@ class AuthControllerTest extends WebTestCase
 
     public function testLoginWithInactiveUser(): void
     {
-        $entityManager = self::getContainer()->get('doctrine')->getManager();
-        $passwordHasher = self::getContainer()->get('security.user_password_hasher');
+        // Create a client first
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
+        $entityManager = $client->getContainer()->get('doctrine')->getManager();
+        $passwordHasher = $client->getContainer()->get('security.user_password_hasher');
 
         // Create an inactive user directly
+        $email = 'inactive-' . uniqid() . '@example.com';
         $user = new User();
-        $user->setEmail('inactive@example.com');
+        $user->setEmail($email);
         $user->setFirstName('Inactive');
         $user->setLastName('User');
         $user->setLocale('en');
@@ -229,11 +236,10 @@ class AuthControllerTest extends WebTestCase
         $entityManager->flush();
 
         // Try to login
-        $client = static::createClient();
         $client->request('POST', '/api/auth/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'inactive@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
         ]));
 
@@ -246,13 +252,14 @@ class AuthControllerTest extends WebTestCase
 
     public function testGetMeWithValidToken(): void
     {
-        $client = static::createClient();
+        $email = 'getme-' . uniqid() . '@example.com';
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
 
         // Register and get token
         $client->request('POST', '/api/auth/register', [], [], [
             'CONTENT_TYPE' => 'application/json',
         ], json_encode([
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'SecurePass123!',
             'firstName' => 'John',
             'lastName' => 'Doe',
@@ -273,12 +280,12 @@ class AuthControllerTest extends WebTestCase
         $responseData = json_decode($client->getResponse()->getContent(), true);
         $this->assertTrue($responseData['success']);
         $this->assertArrayHasKey('user', $responseData);
-        $this->assertEquals('test@example.com', $responseData['user']['email']);
+        $this->assertEquals($email, $responseData['user']['email']);
     }
 
     public function testGetMeWithoutToken(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('GET', '/api/auth/me');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
@@ -286,7 +293,7 @@ class AuthControllerTest extends WebTestCase
 
     public function testGetMeWithInvalidToken(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('GET', '/api/auth/me', [], [], [
             'HTTP_AUTHORIZATION' => 'Bearer invalid.token.here',
         ]);
@@ -296,7 +303,7 @@ class AuthControllerTest extends WebTestCase
 
     public function testLogout(): void
     {
-        $client = static::createClient();
+        $client = static::createClient(['environment' => 'test', 'debug' => false]);
         $client->request('POST', '/api/auth/logout');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);

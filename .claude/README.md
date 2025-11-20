@@ -107,10 +107,18 @@ If you're a new Claude Code instance or developer picking up this project:
 
 ## Project Status
 
-**Current Phase**: Planning Complete ✅
+✅ **Phase 0**: Project Setup - Complete  
+✅ **Phase 1**: Authentication & User Management - Complete  
+✅ **Password Reset Feature** - Complete with full test coverage  
+✅ **Test Suite** - 27 tests passing (106 assertions)
 
 **Next Steps**:
-- Phase 0: Project Setup (see [04-implementation-roadmap.md](04-implementation-roadmap.md))
+- **Phase 2**: Core Entities & Admin Panel (Organization, Activity, Child, Family)
+- **Phase 3**: Family Member Features
+- **Phase 4**: OneSignal Integration  
+- **Phase 5**: Pickup Notification System
+
+See [04-implementation-roadmap.md](04-implementation-roadmap.md) for detailed implementation plan.
 
 ## How to Use This Documentation
 
@@ -151,14 +159,36 @@ Follow the roadmap phases in order. Each phase references the relevant architect
 - **Material-UI**: https://mui.com/
 - **Lando**: https://docs.lando.dev/
 
+## Testing
+
+The project has comprehensive test coverage. See **[05-testing-guide.md](05-testing-guide.md)** for:
+- How to run tests
+- Writing new tests
+- Test database management
+- Testing best practices
+- Troubleshooting
+
+### Quick Test Commands
+```bash
+# Reset test database
+lando symfony doctrine:database:drop --force --if-exists --env=test
+lando symfony doctrine:database:create --env=test
+lando symfony doctrine:migrations:migrate --no-interaction --env=test
+
+# Run all tests
+cd backend && lando php vendor/bin/phpunit --testdox
+```
+
 ## Future Claude Instances
 
 When you pick up this project:
 1. Read this README completely
 2. Check git log to see what has been implemented
 3. Refer to the roadmap to see what phase you're in
-4. Ask the user what specific task they want to work on
-5. Reference the appropriate architecture document before coding
-6. Update documentation if you make architectural changes
+4. **Run the test suite** to verify everything is working: `cd backend && lando php vendor/bin/phpunit --testdox`
+5. Ask the user what specific task they want to work on
+6. Reference the appropriate architecture document before coding
+7. **Write tests for new features** following patterns in 05-testing-guide.md
+8. Update documentation if you make architectural changes
 
 Good luck! This is a well-planned project with clear goals and solid architecture. Follow the plan and you'll build something valuable.
