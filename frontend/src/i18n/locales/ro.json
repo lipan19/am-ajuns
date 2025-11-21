@@ -144,7 +144,6 @@
     "noChildren": "Nu au fost găsiți copii",
     "firstName": "Prenume",
     "lastName": "Nume",
-    "dateOfBirth": "Data Nașterii",
     "age": "Vârstă",
     "familyMembers": "Membri Familie",
     "activities": "Activități",
@@ -160,11 +159,9 @@
     "form": {
       "firstName": "Prenume",
       "lastName": "Nume",
-      "dateOfBirth": "Data Nașterii",
       "required": "Acest câmp este obligatoriu",
       "firstNameHelperText": "Introdu prenumele copilului",
-      "lastNameHelperText": "Introdu numele copilului",
-      "dateOfBirthHelperText": "Selectează data nașterii copilului"
+      "lastNameHelperText": "Introdu numele copilului"
     },
     "familyMember": {
       "add": "Adaugă Membru Familie",

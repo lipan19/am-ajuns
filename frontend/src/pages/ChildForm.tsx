@@ -51,7 +51,6 @@ const ChildForm: React.FC = () => {
   // Form data
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
 
   // Family member dialog
   const [familyMemberDialogOpen, setFamilyMemberDialogOpen] = useState(false);
@@ -77,9 +76,6 @@ const ChildForm: React.FC = () => {
       setChild(data);
       setFirstName(data.firstName);
       setLastName(data.lastName);
-      // Format date for input (YYYY-MM-DD)
-      const date = new Date(data.dateOfBirth);
-      setDateOfBirth(date.toISOString().split('T')[0]);
     } catch (err: unknown) {
       console.error('Failed to load child:', err);
       const error = err as { response?: { data?: { message?: string } } };
@@ -91,8 +87,8 @@ const ChildForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!firstName || !lastName || !dateOfBirth) {
+
+    if (!firstName || !lastName) {
       setError(t('children.form.required'));
       return;
     }
@@ -105,7 +101,6 @@ const ChildForm: React.FC = () => {
         await childService.update(id, {
           firstName,
           lastName,
-          dateOfBirth,
         });
         setError(null);
         // Reload child data
@@ -114,7 +109,6 @@ const ChildForm: React.FC = () => {
         await childService.create({
           firstName,
           lastName,
-          dateOfBirth,
         });
         navigate('/parent/children');
       }
@@ -214,19 +208,8 @@ const ChildForm: React.FC = () => {
                   label={t('children.form.lastName')}
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  sx={{ mb: 2 }}
-                  helperText={t('children.form.lastNameHelperText')}
-                />
-                <TextField
-                  required
-                  fullWidth
-                  type="date"
-                  label={t('children.form.dateOfBirth')}
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  InputLabelProps={{ shrink: true }}
                   sx={{ mb: 3 }}
-                  helperText={t('children.form.dateOfBirthHelperText')}
+                  helperText={t('children.form.lastNameHelperText')}
                 />
                 <Button
                   type="submit"

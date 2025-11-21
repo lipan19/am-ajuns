@@ -21,7 +21,6 @@ export interface Child {
   id: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
   photoUrl?: string;
   familyMembers: FamilyMember[];
   activities: Array<{
@@ -35,13 +34,11 @@ export interface Child {
 export interface CreateChildRequest {
   firstName: string;
   lastName: string;
-  dateOfBirth: string; // YYYY-MM-DD format
 }
 
 export interface UpdateChildRequest {
   firstName?: string;
   lastName?: string;
-  dateOfBirth?: string; // YYYY-MM-DD format
 }
 
 export interface AddFamilyMemberRequest {

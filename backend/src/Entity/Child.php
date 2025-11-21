@@ -28,10 +28,6 @@ class Child
     #[Groups(['child:read', 'child:write', 'activity:read', 'pickup:read'])]
     private ?string $lastName = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    #[Groups(['child:read', 'child:write', 'activity:read'])]
-    private ?\DateTimeImmutable $dateOfBirth = null;
-
     #[ORM\Column(length: 500, nullable: true)]
     #[Groups(['child:read', 'child:write', 'activity:read'])]
     private ?string $photoUrl = null;
@@ -105,18 +101,6 @@ class Child
     public function getFullName(): string
     {
         return $this->firstName . ' ' . $this->lastName;
-    }
-
-    public function getDateOfBirth(): ?\DateTimeImmutable
-    {
-        return $this->dateOfBirth;
-    }
-
-    public function setDateOfBirth(\DateTimeImmutable $dateOfBirth): static
-    {
-        $this->dateOfBirth = $dateOfBirth;
-
-        return $this;
     }
 
     public function getPhotoUrl(): ?string

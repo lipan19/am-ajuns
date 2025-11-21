@@ -143,7 +143,6 @@
     "noChildren": "No children found",
     "firstName": "First Name",
     "lastName": "Last Name",
-    "dateOfBirth": "Date of Birth",
     "age": "Age",
     "familyMembers": "Family Members",
     "activities": "Activities",
@@ -159,11 +158,9 @@
     "form": {
       "firstName": "First Name",
       "lastName": "Last Name",
-      "dateOfBirth": "Date of Birth",
       "required": "This field is required",
       "firstNameHelperText": "Enter the child's first name",
-      "lastNameHelperText": "Enter the child's last name",
-      "dateOfBirthHelperText": "Select the child's date of birth"
+      "lastNameHelperText": "Enter the child's last name"
     },
     "familyMember": {
       "add": "Add Family Member",

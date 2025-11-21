@@ -13,9 +13,5 @@ class CreateChildRequest
     #[Assert\NotBlank(message: 'Last name is required')]
     #[Assert\Length(max: 100, maxMessage: 'Last name cannot be longer than {{ limit }} characters')]
     public string $lastName;
-
-    #[Assert\NotBlank(message: 'Date of birth is required')]
-    #[Assert\Date(message: 'Invalid date format')]
-    public string $dateOfBirth; // Will be converted to DateTimeImmutable
 }
 

@@ -128,7 +128,6 @@ class ChildController extends AbstractController
             $child = new Child();
             $child->setFirstName($createRequest->firstName);
             $child->setLastName($createRequest->lastName);
-            $child->setDateOfBirth(new \DateTimeImmutable($createRequest->dateOfBirth));
 
             // Create primary family member relationship
             $familyMember = new ChildFamilyMember();
@@ -210,9 +209,6 @@ class ChildController extends AbstractController
             }
             if ($updateRequest->lastName !== null) {
                 $child->setLastName($updateRequest->lastName);
-            }
-            if ($updateRequest->dateOfBirth !== null) {
-                $child->setDateOfBirth(new \DateTimeImmutable($updateRequest->dateOfBirth));
             }
 
             $this->entityManager->flush();
