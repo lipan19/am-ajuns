@@ -7,27 +7,22 @@ import {
   Paper,
   TextField,
   Button,
-  AppBar,
-  Toolbar,
-  IconButton,
   CircularProgress,
   Alert,
   Autocomplete,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
   Save as SaveIcon,
-  Logout as LogoutIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { organizationService } from '../services/organization.service';
 import type { CreateOrganizationRequest, UpdateOrganizationRequest, AdminUser } from '../services/organization.service';
 
 const OrganizationForm: React.FC = () => {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id); // If there's an id in the URL, we're in edit mode
@@ -132,22 +127,13 @@ const OrganizationForm: React.FC = () => {
     if (searchTimer) {
       clearTimeout(searchTimer);
     }
-    
+
     // Debounce the search to avoid too many API calls
     const timer = setTimeout(() => {
       loadAdminUsers(searchValue);
     }, 300);
-    
+
     setSearchTimer(timer);
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate('/admin/organizations');
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -258,29 +244,7 @@ const OrganizationForm: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {isEditMode ? t('organizations.editOrganization') : t('organizations.addOrganization')}
-          </Typography>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={isEditMode ? t('organizations.editOrganization') : t('organizations.addOrganization')} />
 
       <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
         <Paper elevation={2} sx={{ p: 4 }}>
@@ -432,7 +396,7 @@ const OrganizationForm: React.FC = () => {
 
               <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
                 <Button
-                  onClick={handleBack}
+                  onClick={() => navigate('/admin/organizations')}
                   variant="outlined"
                   size="large"
                   disabled={saving}

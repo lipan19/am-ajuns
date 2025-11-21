@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Container,
   Box,
   Typography,
   Paper,
-  AppBar,
-  Toolbar,
-  IconButton,
   CircularProgress,
   Alert,
   Card,
@@ -17,24 +13,19 @@ import {
   Chip,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
-  Logout as LogoutIcon,
   ChildCare as ChildIcon,
   LocalActivity as ActivityIcon,
   Notifications as NotificationsIcon,
   CheckCircle as CheckCircleIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { pickupService } from '../services/pickup.service';
 import type { TodayActivity } from '../services/pickup.service';
 
 const TodayActivities: React.FC = () => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
-  const navigate = useNavigate();
-  
+
   const [activities, setActivities] = useState<TodayActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,15 +51,6 @@ const TodayActivities: React.FC = () => {
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate('/dashboard');
-  };
-
   const handleRequestPickup = async (childId: string, activityId: string) => {
     const key = `${childId}-${activityId}`;
     try {
@@ -88,29 +70,7 @@ const TodayActivities: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1, bgcolor: 'grey.50', minHeight: '100vh' }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {t('pickup.todayActivities')}
-          </Typography>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={t('pickup.todayActivities')} />
 
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         <Box sx={{ mb: 3 }}>

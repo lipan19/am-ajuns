@@ -13,8 +13,6 @@ import {
   TableHead,
   TableRow,
   IconButton,
-  AppBar,
-  Toolbar,
   CircularProgress,
   Alert,
   Dialog,
@@ -29,21 +27,17 @@ import {
   Add as AddIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  ArrowBack as ArrowBackIcon,
-  Logout as LogoutIcon,
   Visibility as VisibilityIcon,
   Share as ShareIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { activityService } from '../services/activity.service';
 import { organizationService } from '../services/organization.service';
 import type { Activity } from '../services/activity.service';
 
 const ActivitiesList: React.FC = () => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const { organizationId } = useParams<{ organizationId: string }>();
   
@@ -97,15 +91,6 @@ const ActivitiesList: React.FC = () => {
 
   const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate('/admin/organizations');
   };
 
   const handleAdd = () => {
@@ -194,36 +179,7 @@ const ActivitiesList: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" component="div">
-              {t('activities.title')}
-            </Typography>
-            {organizationName && (
-              <Typography variant="caption" component="div">
-                {organizationName}
-              </Typography>
-            )}
-          </Box>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={organizationName ? `${t('activities.title')} - ${organizationName}` : t('activities.title')} />
 
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>

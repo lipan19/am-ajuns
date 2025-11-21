@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Container,
   Box,
   Typography,
   Paper,
-  AppBar,
-  Toolbar,
-  IconButton,
   CircularProgress,
   Alert,
   Button,
@@ -26,8 +23,6 @@ import {
   ListItemButton,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
-  Logout as LogoutIcon,
   LocationOn as LocationIcon,
   Add as AddIcon,
   Person as PersonIcon,
@@ -42,7 +37,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { childService } from '../services/child.service';
 import { pickupService } from '../services/pickup.service';
 import type { Child } from '../services/child.service';
@@ -96,8 +91,7 @@ interface Activity {
 
 const ActivityView: React.FC = () => {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const { id } = useParams<{ id: string }>();
 
   const [loading, setLoading] = useState(true);
@@ -179,15 +173,6 @@ const ActivityView: React.FC = () => {
       age--;
     }
     return age;
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate(-1);
   };
 
   const handleEnrollClick = () => {
@@ -288,29 +273,7 @@ const ActivityView: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1, bgcolor: 'grey.50', minHeight: '100vh' }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {t('activities.viewActivity')}
-          </Typography>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={t('activities.viewActivity')} />
 
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         {error && (

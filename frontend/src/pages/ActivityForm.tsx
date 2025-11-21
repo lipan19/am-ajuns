@@ -7,9 +7,6 @@ import {
   Paper,
   TextField,
   Button,
-  AppBar,
-  Toolbar,
-  IconButton,
   CircularProgress,
   Alert,
   Switch,
@@ -18,20 +15,16 @@ import {
   Chip,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
   Save as SaveIcon,
-  Logout as LogoutIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { activityService } from '../services/activity.service';
 import { organizationService } from '../services/organization.service';
 import type { CreateActivityRequest, UpdateActivityRequest, StaffUser } from '../services/activity.service';
 
 const ActivityForm: React.FC = () => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const { organizationId, id } = useParams<{ organizationId: string; id?: string }>();
   
@@ -143,15 +136,6 @@ const ActivityForm: React.FC = () => {
     };
   }, [staffSearchTimer]);
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate(`/admin/organizations/${organizationId}/activities`);
-  };
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -238,36 +222,7 @@ const ActivityForm: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" component="div">
-              {isEditMode ? t('activities.editActivity') : t('activities.addActivity')}
-            </Typography>
-            {organizationName && (
-              <Typography variant="caption" component="div">
-                {organizationName}
-              </Typography>
-            )}
-          </Box>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={organizationName ? `${isEditMode ? t('activities.editActivity') : t('activities.addActivity')} - ${organizationName}` : (isEditMode ? t('activities.editActivity') : t('activities.addActivity'))} />
 
       <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
         <Paper sx={{ p: 4 }}>
@@ -403,7 +358,7 @@ const ActivityForm: React.FC = () => {
 
               <Box sx={{ display: 'flex', gap: 2, mt: 4 }}>
                 <Button
-                  onClick={handleBack}
+                  onClick={() => navigate(`/admin/organizations/${organizationId}/activities`)}
                   disabled={saving}
                   variant="outlined"
                   fullWidth

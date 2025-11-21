@@ -7,8 +7,6 @@ import {
   TextField,
   Button,
   Paper,
-  AppBar,
-  Toolbar,
   IconButton,
   CircularProgress,
   Alert,
@@ -30,21 +28,17 @@ import {
   InputLabel,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
-  Logout as LogoutIcon,
   Save as SaveIcon,
   Add as AddIcon,
   Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { childService } from '../services/child.service';
 import type { Child, AddFamilyMemberRequest } from '../services/child.service';
 
 const ChildForm: React.FC = () => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id && id !== 'new');
@@ -93,15 +87,6 @@ const ChildForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate('/parent/children');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -193,29 +178,7 @@ const ChildForm: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {isEditMode ? t('children.editChild') : t('children.addChild')}
-          </Typography>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={isEditMode ? t('children.editChild') : t('children.addChild')} />
 
       <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
         {error && (

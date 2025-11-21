@@ -10,8 +10,6 @@ import {
   CardContent,
   CardActions,
   IconButton,
-  AppBar,
-  Toolbar,
   CircularProgress,
   Alert,
   Dialog,
@@ -25,21 +23,17 @@ import {
   Add as AddIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  ArrowBack as ArrowBackIcon,
-  Logout as LogoutIcon,
   Cake as CakeIcon,
   People as PeopleIcon,
   LocalActivity as ActivityIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../contexts/AuthContext';
-import LanguageSwitcher from '../components/LanguageSwitcher';
+import NavigationBar from '../components/NavigationBar';
 import { childService } from '../services/child.service';
 import type { Child } from '../services/child.service';
 
 const MyChildren: React.FC = () => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   
   const [children, setChildren] = useState<Child[]>([]);
@@ -78,15 +72,6 @@ const MyChildren: React.FC = () => {
       age--;
     }
     return age;
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
-  const handleBack = () => {
-    navigate('/dashboard');
   };
 
   const handleAdd = () => {
@@ -128,29 +113,7 @@ const MyChildren: React.FC = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={handleBack}
-            sx={{ mr: 2 }}
-          >
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {t('children.title')}
-          </Typography>
-          <LanguageSwitcher />
-          <IconButton
-            color="inherit"
-            onClick={handleLogout}
-            aria-label="logout"
-          >
-            <LogoutIcon />
-          </IconButton>
-        </Toolbar>
-      </AppBar>
+      <NavigationBar title={t('children.title')} />
 
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
