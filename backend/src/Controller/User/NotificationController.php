@@ -37,6 +37,7 @@ class NotificationController extends AbstractController
         }
 
         $playerId = $data['playerId'];
+        /** @var \App\Entity\User $user */
         $user = $this->getUser();
 
         try {
@@ -73,6 +74,7 @@ class NotificationController extends AbstractController
     #[Route('/unregister-device', name: 'unregister_device', methods: ['POST'])]
     public function unregisterDevice(): JsonResponse
     {
+        /** @var \App\Entity\User $user */
         $user = $this->getUser();
         $playerId = $user->getOneSignalPlayerId();
 
@@ -109,6 +111,7 @@ class NotificationController extends AbstractController
     #[Route('/status', name: 'status', methods: ['GET'])]
     public function getStatus(): JsonResponse
     {
+        /** @var \App\Entity\User $user */
         $user = $this->getUser();
 
         return new JsonResponse([
