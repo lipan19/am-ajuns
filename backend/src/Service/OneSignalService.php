@@ -23,6 +23,7 @@ class OneSignalService
      * @param string $message Notification message
      * @param array<string, mixed> $data Additional data to send with notification
      * @param string $locale Language code (en, ro, etc.)
+     * @param string|null $url URL to navigate to when notification is clicked
      * @return array<string, mixed> OneSignal API response
      */
     public function sendToUsers(
@@ -32,7 +33,8 @@ class OneSignalService
         string $titleEn,
         string $messageEn,
         array $data = [],
-        string $locale = 'en'
+        string $locale = 'en',
+        ?string $url = null
     ): array {
         if (empty($userIds)) {
             return ['success' => false, 'message' => 'No recipients'];
@@ -55,6 +57,11 @@ class OneSignalService
             'contents' => $contents,
             'data' => $data,
         ];
+
+        // Add URL if provided - this makes the notification clickable
+        if ($url) {
+            $payload['url'] = $url;
+        }
 
         try {
             $response = $this->httpClient->request('POST', self::API_URL . 'notifications', [

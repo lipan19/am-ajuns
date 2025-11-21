@@ -42,6 +42,17 @@ class OneSignalService {
             await this.registerWithBackend(change.current.id);
           }
         });
+
+        // Handle notification clicks - navigate existing tab instead of opening new one
+        OneSignalReact.Notifications.addEventListener('click', (event) => {
+          const notificationData = event.notification;
+
+          // Get the URL from notification data
+          if (notificationData.launchURL) {
+            // Navigate the current window to the URL
+            window.location.href = notificationData.launchURL;
+          }
+        });
       } catch (error) {
         // Only log if it's not a "SDK already initialized" error
         if (error instanceof Error && !error.message.includes('already initialized')) {

@@ -32,6 +32,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (token) {
         try {
+          // Check if token needs renewal (24+ hours old)
+          await authService.checkAndRenewToken();
+
           // Verify token is still valid
           console.log('[AuthContext] Verifying token with /auth/me');
           const response = await authService.me();
@@ -63,6 +66,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
 
     initAuth();
+
+    // Set up interval to check for token renewal every hour
+    const intervalId = setInterval(() => {
+      if (authService.isAuthenticated()) {
+        authService.checkAndRenewToken();
+      }
+    }, 60 * 60 * 1000); // Check every hour
+
+    return () => clearInterval(intervalId);
   }, []);
 
   // Initialize OneSignal when user logs in

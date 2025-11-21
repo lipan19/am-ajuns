@@ -89,6 +89,14 @@ class NotificationService
                 'pickup_request_id' => (string) $pickupRequest->getId(),
             ];
 
+            // Build the URL for the activity view
+            // Assuming frontend is at the root and activity view is at /activity/{id}
+            $url = sprintf(
+                '%s/activities/%s/view',
+                'http://localhost:5173',
+                $activity->getId()
+            );
+
             // Send OneSignal notification
             try {
                 $externalUserId = (string) $staff->getId();
@@ -100,7 +108,8 @@ class NotificationService
                     $titleEn,
                     $messageEn,
                     $data,
-                    $locale
+                    $locale,
+                    $url
                 );
                 $notifiedCount++;
             } catch (\Exception $e) {

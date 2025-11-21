@@ -244,6 +244,37 @@ class AuthController extends AbstractController
         ]);
     }
 
+    #[Route('/renew-token', name: 'renew_token', methods: ['POST'])]
+    public function renewToken(): JsonResponse
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
+        // Check if user is still active
+        if (!$user->isActive()) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Account is not active',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        // Generate new JWT token with fresh 7-day expiry
+        $token = $this->jwtManager->create($user);
+
+        return $this->json([
+            'success' => true,
+            'message' => 'Token renewed successfully',
+            'token' => $token,
+        ]);
+    }
+
     #[Route('/forgot-password', name: 'forgot_password', methods: ['POST'])]
     public function forgotPassword(Request $request): JsonResponse
     {

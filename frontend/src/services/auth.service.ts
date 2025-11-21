@@ -40,7 +40,7 @@ class AuthService {
   async login(data: LoginRequest): Promise<AuthResponse> {
     const response = await api.post<AuthResponse>('/auth/login', data);
     if (response.data.token && response.data.user) {
-      localStorage.setItem('token', response.data.token);
+      this.setToken(response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
     }
     return response.data;
@@ -49,7 +49,7 @@ class AuthService {
   async register(data: RegisterRequest): Promise<AuthResponse> {
     const response = await api.post<AuthResponse>('/auth/register', data);
     if (response.data.token && response.data.user) {
-      localStorage.setItem('token', response.data.token);
+      this.setToken(response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
     }
     return response.data;
@@ -69,6 +69,43 @@ class AuthService {
     } finally {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      localStorage.removeItem('token_timestamp');
+    }
+  }
+
+  async renewToken(): Promise<boolean> {
+    try {
+      const response = await api.post<AuthResponse>('/auth/renew-token');
+      if (response.data.token) {
+        this.setToken(response.data.token);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  setToken(token: string): void {
+    localStorage.setItem('token', token);
+    localStorage.setItem('token_timestamp', Date.now().toString());
+  }
+
+  shouldRenewToken(): boolean {
+    const timestamp = localStorage.getItem('token_timestamp');
+    if (!timestamp) {
+      return false;
+    }
+
+    const tokenAge = Date.now() - parseInt(timestamp, 10);
+    const twentyFourHours = 24 * 60 * 60 * 1000;
+
+    return tokenAge >= twentyFourHours;
+  }
+
+  async checkAndRenewToken(): Promise<void> {
+    if (this.isAuthenticated() && this.shouldRenewToken()) {
+      await this.renewToken();
     }
   }
 
