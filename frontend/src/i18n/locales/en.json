@@ -167,8 +167,6 @@
       "remove": "Remove",
       "email": "Email Address",
       "relationship": "Relationship",
-      "canPickup": "Can Pickup",
-      "cannotPickup": "Cannot Pickup",
       "isPrimary": "Primary Contact",
       "addSuccess": "Family member added successfully",
       "addError": "Failed to add family member",

@@ -13,7 +13,6 @@ export interface FamilyMember {
     locale?: string;
   };
   relationship: string;
-  canPickup: boolean;
   isPrimary: boolean;
 }
 
@@ -44,7 +43,6 @@ export interface UpdateChildRequest {
 export interface AddFamilyMemberRequest {
   email: string;
   relationship: string;
-  canPickup: boolean;
 }
 
 export const childService = {

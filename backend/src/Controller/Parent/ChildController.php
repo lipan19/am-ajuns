@@ -134,7 +134,6 @@ class ChildController extends AbstractController
             $familyMember->setChild($child);
             $familyMember->setFamilyMember($user);
             $familyMember->setRelationship(ChildFamilyMember::RELATIONSHIP_PARENT);
-            $familyMember->setCanPickup(true);
             $familyMember->setIsPrimary(true);
 
             $this->entityManager->persist($child);
@@ -344,7 +343,6 @@ class ChildController extends AbstractController
             $familyMember->setChild($child);
             $familyMember->setFamilyMember($familyMemberUser);
             $familyMember->setRelationship($addRequest->relationship);
-            $familyMember->setCanPickup($addRequest->canPickup);
             $familyMember->setIsPrimary(false);
 
             $this->entityManager->persist($familyMember);

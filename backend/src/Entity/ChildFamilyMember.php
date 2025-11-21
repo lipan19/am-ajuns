@@ -49,10 +49,6 @@ class ChildFamilyMember
     private ?string $relationship = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
-    #[Groups(['child:read', 'child:write'])]
-    private bool $canPickup = true;
-
-    #[ORM\Column(type: Types::BOOLEAN)]
     #[Groups(['child:read'])]
     private bool $isPrimary = false;
 
@@ -121,18 +117,6 @@ class ChildFamilyMember
         }
 
         $this->relationship = $relationship;
-
-        return $this;
-    }
-
-    public function canPickup(): bool
-    {
-        return $this->canPickup;
-    }
-
-    public function setCanPickup(bool $canPickup): static
-    {
-        $this->canPickup = $canPickup;
 
         return $this;
     }

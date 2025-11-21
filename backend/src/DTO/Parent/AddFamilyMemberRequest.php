@@ -17,7 +17,5 @@ class AddFamilyMemberRequest
         message: 'Invalid relationship type'
     )]
     public string $relationship;
-
-    public bool $canPickup = true;
 }
 

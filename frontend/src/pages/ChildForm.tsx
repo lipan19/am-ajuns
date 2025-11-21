@@ -20,8 +20,6 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  FormControlLabel,
-  Checkbox,
   MenuItem,
   Select,
   FormControl,
@@ -57,7 +55,6 @@ const ChildForm: React.FC = () => {
   const [addingFamilyMember, setAddingFamilyMember] = useState(false);
   const [familyMemberEmail, setFamilyMemberEmail] = useState('');
   const [familyMemberRelationship, setFamilyMemberRelationship] = useState('PARENT');
-  const [familyMemberCanPickup, setFamilyMemberCanPickup] = useState(true);
 
   const relationships = ['PARENT', 'GRANDPARENT', 'GUARDIAN', 'AUTHORIZED_PERSON', 'OTHER'];
 
@@ -133,19 +130,17 @@ const ChildForm: React.FC = () => {
       const request: AddFamilyMemberRequest = {
         email: familyMemberEmail,
         relationship: familyMemberRelationship,
-        canPickup: familyMemberCanPickup,
       };
 
       await childService.addFamilyMember(child.id, request);
-      
+
       // Reload child data
       await loadChild(child.id);
-      
+
       // Close dialog and reset form
       setFamilyMemberDialogOpen(false);
       setFamilyMemberEmail('');
       setFamilyMemberRelationship('PARENT');
-      setFamilyMemberCanPickup(true);
     } catch (err: unknown) {
       console.error('Failed to add family member:', err);
       const error = err as { response?: { data?: { message?: string } } };
@@ -286,21 +281,6 @@ const ChildForm: React.FC = () => {
                                   color="primary"
                                   variant="outlined"
                                 />
-                                {member.canPickup ? (
-                                  <Chip
-                                    label={t('children.familyMember.canPickup')}
-                                    size="small"
-                                    color="success"
-                                    variant="outlined"
-                                  />
-                                ) : (
-                                  <Chip
-                                    label={t('children.familyMember.cannotPickup')}
-                                    size="small"
-                                    color="default"
-                                    variant="outlined"
-                                  />
-                                )}
                               </Box>
                             </Box>
                           }
@@ -361,15 +341,6 @@ const ChildForm: React.FC = () => {
                 ))}
               </Select>
             </FormControl>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={familyMemberCanPickup}
-                  onChange={(e) => setFamilyMemberCanPickup(e.target.checked)}
-                />
-              }
-              label={t('children.familyMember.canPickup')}
-            />
           </Box>
         </DialogContent>
         <DialogActions>
