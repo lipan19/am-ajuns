@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import authService from '../services/auth.service';
 import type { User, LoginRequest, RegisterRequest } from '../services/auth.service';
 import { oneSignalService } from '../services/onesignal.service';
@@ -10,6 +11,7 @@ interface AuthContextType {
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (updatedUser: User) => void;
   hasRole: (role: string) => boolean;
   isAuthenticated: boolean;
 }
@@ -21,6 +23,8 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const { i18n } = useTranslation();
+
   // Initialize user from localStorage immediately
   const [user, setUser] = useState<User | null>(() => authService.getCurrentUser());
   const [loading, setLoading] = useState(true);
@@ -43,6 +47,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           if (response.success && response.user) {
             setUser(response.user);
             console.log('[AuthContext] User authenticated:', response.user.email);
+
+            // Change language to user's locale
+            if (response.user.locale && response.user.locale !== i18n.language) {
+              await i18n.changeLanguage(response.user.locale);
+              console.log('[AuthContext] Language changed to:', response.user.locale);
+            }
 
             // Initialize OneSignal for authenticated users
             await initializeOneSignal(response.user);
@@ -102,6 +112,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
     if (response.user) {
       setUser(response.user);
+
+      // Change language to user's locale
+      if (response.user.locale && response.user.locale !== i18n.language) {
+        await i18n.changeLanguage(response.user.locale);
+        console.log('[AuthContext] Language changed to:', response.user.locale);
+      }
+
       // Initialize OneSignal after login
       await initializeOneSignal(response.user);
     }
@@ -117,6 +134,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
     if (response.user) {
       setUser(response.user);
+
+      // Change language to user's locale
+      if (response.user.locale && response.user.locale !== i18n.language) {
+        await i18n.changeLanguage(response.user.locale);
+        console.log('[AuthContext] Language changed to:', response.user.locale);
+      }
+
       // Initialize OneSignal after registration
       await initializeOneSignal(response.user);
     }
@@ -127,6 +151,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await oneSignalService.logoutUser();
     await authService.logout();
     setUser(null);
+  };
+
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser);
+    authService.setCurrentUser(updatedUser);
+
+    // Change language if locale was updated
+    if (updatedUser.locale && updatedUser.locale !== i18n.language) {
+      i18n.changeLanguage(updatedUser.locale);
+      console.log('[AuthContext] Language changed to:', updatedUser.locale);
+    }
   };
 
   const hasRole = (role: string): boolean => {
@@ -141,6 +176,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     register,
     logout,
+    updateUser,
     hasRole,
     isAuthenticated,
   };

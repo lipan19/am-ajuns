@@ -219,6 +219,30 @@
     "requestError": "Solicitarea de ridicare a eșuat",
     "notificationToggleError": "Comutarea notificărilor a eșuat"
   },
+  "account": {
+    "title": "Setări Cont",
+    "profileInformation": "Informații Profil",
+    "changePassword": "Schimbă Parola",
+    "currentPassword": "Parola Curentă",
+    "newPassword": "Parolă Nouă",
+    "confirmNewPassword": "Confirmă Parola Nouă",
+    "phoneNumber": "Număr Telefon",
+    "defaultLanguage": "Limba Implicită",
+    "languageDescription": "Aceasta va fi limba pentru notificări și limba ta implicită după autentificare",
+    "profileUpdated": "Profil actualizat cu succes",
+    "passwordChanged": "Parola a fost schimbată cu succes",
+    "updateProfileError": "Actualizarea profilului a eșuat",
+    "changePasswordError": "Schimbarea parolei a eșuat",
+    "passwordsDoNotMatch": "Parolele nu se potrivesc",
+    "passwordTooShort": "Parola trebuie să aibă cel puțin 6 caractere",
+    "passwordMinLength": "Minim 6 caractere"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "organizationAdmin": "Administrator Organizație",
+    "staff": "Membru Personal",
+    "parent": "Părinte"
+  },
   "organizations": {
     "title": "Organizații",
     "organization": "Organizație",

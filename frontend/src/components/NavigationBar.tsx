@@ -22,6 +22,7 @@ import {
   LocalActivity as ActivityIcon,
   ChildCare as ChildIcon,
   Today as TodayIcon,
+  AccountCircle as AccountIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -145,6 +146,14 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       </List>
       <Divider />
       <List>
+        <ListItem disablePadding>
+          <ListItemButton onClick={() => handleNavigate('/account')}>
+            <ListItemIcon>
+              <AccountIcon />
+            </ListItemIcon>
+            <ListItemText primary={t('account.title')} />
+          </ListItemButton>
+        </ListItem>
         <ListItem disablePadding>
           <ListItemButton onClick={handleLogout}>
             <ListItemIcon>

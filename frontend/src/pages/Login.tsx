@@ -42,8 +42,8 @@ const Login: React.FC = () => {
     try {
       await login({ email, password });
       navigate('/dashboard');
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : t('auth.loginError');
+    } catch (error) {
+      const errorMessage = t('auth.loginError');
       setError(errorMessage);
     } finally {
       setLoading(false);

@@ -218,6 +218,30 @@
     "requestError": "Failed to request pickup",
     "notificationToggleError": "Failed to toggle notifications"
   },
+  "account": {
+    "title": "Account Settings",
+    "profileInformation": "Profile Information",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
+    "phoneNumber": "Phone Number",
+    "defaultLanguage": "Default Language",
+    "languageDescription": "This will be the language for notifications and your default language after login",
+    "profileUpdated": "Profile updated successfully",
+    "passwordChanged": "Password changed successfully",
+    "updateProfileError": "Failed to update profile",
+    "changePasswordError": "Failed to change password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "passwordMinLength": "Minimum 6 characters"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "organizationAdmin": "Organization Administrator",
+    "staff": "Staff Member",
+    "parent": "Parent"
+  },
   "organizations": {
     "title": "Organizations",
     "organization": "Organization",

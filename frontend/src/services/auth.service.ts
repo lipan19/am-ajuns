@@ -7,6 +7,7 @@ export interface User {
   lastName: string;
   fullName?: string;
   phone?: string;
+  phoneNumber?: string;
   locale: string;
   roles: string[];
   isActive?: boolean;
@@ -119,6 +120,10 @@ class AuthService {
       }
     }
     return null;
+  }
+
+  setCurrentUser(user: User): void {
+    localStorage.setItem('user', JSON.stringify(user));
   }
 
   getToken(): string | null {
