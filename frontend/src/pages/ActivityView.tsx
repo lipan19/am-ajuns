@@ -19,8 +19,10 @@ import {
   Divider,
   Card,
   CardContent,
+  CardActions,
   Avatar,
   ListItemButton,
+  IconButton,
 } from '@mui/material';
 import {
   LocationOn as LocationIcon,
@@ -31,9 +33,10 @@ import {
   ChildCare as ChildIcon,
   School as SchoolIcon,
   Share as ShareIcon,
-  Notifications as NotificationsIcon,
   NotificationsActive as NotificationsActiveIcon,
   NotificationsOff as NotificationsOffIcon,
+  CheckCircle as CheckCircleIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -103,6 +106,8 @@ const ActivityView: React.FC = () => {
   const [pickupRequests, setPickupRequests] = useState<PickupRequest[]>([]);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [togglingNotifications, setTogglingNotifications] = useState(false);
+  const [acknowledging, setAcknowledging] = useState<string | null>(null);
+  const [loadingRequests, setLoadingRequests] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -116,6 +121,17 @@ const ActivityView: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Auto-refresh pickup requests for staff
+  useEffect(() => {
+    if (id && user?.roles?.includes('ROLE_STAFF')) {
+      const interval = setInterval(() => {
+        loadPickupRequests(id);
+      }, 60000); // Refresh every minute
+      return () => clearInterval(interval);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, user]);
 
   const loadActivity = async (activityId: string) => {
     try {
@@ -147,10 +163,30 @@ const ActivityView: React.FC = () => {
 
   const loadPickupRequests = async (activityId: string) => {
     try {
+      setLoadingRequests(true);
       const requests = await pickupService.getActivityRequests(activityId);
       setPickupRequests(requests);
     } catch (err: unknown) {
       console.error('Failed to load pickup requests:', err);
+    } finally {
+      setLoadingRequests(false);
+    }
+  };
+
+  const handleAcknowledge = async (requestId: string) => {
+    if (!id) return;
+
+    try {
+      setAcknowledging(requestId);
+      setError(null);
+      await pickupService.acknowledgeRequest(id, requestId);
+      await loadPickupRequests(id);
+    } catch (err: unknown) {
+      console.error('Failed to acknowledge request:', err);
+      const error = err as { response?: { data?: { message?: string } } };
+      setError(error.response?.data?.message || t('pickup.acknowledgeError'));
+    } finally {
+      setAcknowledging(null);
     }
   };
 
@@ -284,25 +320,44 @@ const ActivityView: React.FC = () => {
           <>
             {/* Activity Header */}
             <Paper sx={{ p: 4, mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
-                    {activity.name}
+              <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+                {activity.name}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+                <Chip
+                  label={activity.organization.name}
+                  color="primary"
+                  icon={<SchoolIcon />}
+                />
+                {activity.isActive ? (
+                  <Chip label={t('activities.active')} color="success" />
+                ) : (
+                  <Chip label={t('activities.inactive')} color="default" />
+                )}
+              </Box>
+
+              {activity.description && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="h6" gutterBottom sx={{ fontWeight: 500 }}>
+                    {t('activities.description')}
                   </Typography>
-                  <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-                    <Chip
-                      label={activity.organization.name}
-                      color="primary"
-                      icon={<SchoolIcon />}
-                    />
-                    {activity.isActive ? (
-                      <Chip label={t('activities.active')} color="success" />
-                    ) : (
-                      <Chip label={t('activities.inactive')} color="default" />
-                    )}
-                  </Box>
+                  <Typography variant="body1" color="text.secondary">
+                    {activity.description}
+                  </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', gap: 2 }}>
+              )}
+
+              {activity.location && (
+                <Box sx={{ display: 'flex', alignItems: 'center', mt: 2 }}>
+                  <LocationIcon sx={{ mr: 1, color: 'primary.main' }} />
+                  <Typography variant="body1">
+                    {activity.location}
+                  </Typography>
+                </Box>
+              )}
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', gap: 2, mb: 3, justifyContent: 'flex-start' }}>
                   {user?.roles?.includes('ROLE_STAFF') && (
                     <Button
                       variant={notificationsEnabled ? 'contained' : 'outlined'}
@@ -338,73 +393,127 @@ const ActivityView: React.FC = () => {
                     </Button>
                   )}
                 </Box>
-              </Box>
-
-              {activity.description && (
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="h6" gutterBottom sx={{ fontWeight: 500 }}>
-                    {t('activities.description')}
-                  </Typography>
-                  <Typography variant="body1" color="text.secondary">
-                    {activity.description}
-                  </Typography>
-                </Box>
-              )}
-
-              {activity.location && (
-                <Box sx={{ display: 'flex', alignItems: 'center', mt: 2 }}>
-                  <LocationIcon sx={{ mr: 1, color: 'primary.main' }} />
-                  <Typography variant="body1">
-                    {activity.location}
-                  </Typography>
-                </Box>
-              )}
             </Paper>
 
+            
+
             {/* Pickup Requests Section - Staff Only */}
-            {user?.roles?.includes('ROLE_STAFF') && pickupRequests.length > 0 && (
-              <Paper sx={{ p: 3, mb: 3, bgcolor: 'warning.50', borderLeft: 4, borderColor: 'warning.main' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                  <NotificationsIcon sx={{ mr: 1, color: 'warning.main' }} />
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                    {t('pickup.pickupRequests')} ({pickupRequests.length})
-                  </Typography>
-                </Box>
-                <List>
-                  {pickupRequests.map((request, index) => (
-                    <React.Fragment key={request.id}>
-                      {index > 0 && <Divider />}
-                      <ListItem sx={{ px: 0, py: 2 }}>
-                        <Avatar sx={{ mr: 2, bgcolor: 'warning.main' }}>
-                          {request.child.firstName[0]}{request.child.lastName[0]}
-                        </Avatar>
-                        <ListItemText
-                          primary={
-                            <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-                              {request.child.firstName} {request.child.lastName}
-                            </Typography>
-                          }
-                          secondary={
-                            <Box component="span" sx={{ display: 'block' }}>
-                              <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block' }}>
-                                {t('pickup.requestedBy')}: {request.requestedBy.firstName} {request.requestedBy.lastName}
+            {user?.roles?.includes('ROLE_STAFF') && (
+              <>
+                {/* Active Pickup Requests */}
+                <Paper sx={{ p: 3, mb: 3 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600 }}>
+                      {t('staff.activePickups')}
+                    </Typography>
+                    <IconButton
+                      size="small"
+                      onClick={() => id && loadPickupRequests(id)}
+                      disabled={loadingRequests}
+                      title={t('common.refresh')}
+                    >
+                      <RefreshIcon />
+                    </IconButton>
+                  </Box>
+
+                  {pickupRequests.filter(r => r.status === 'pending').length === 0 ? (
+                    <Paper sx={{ p: 3, textAlign: 'center', bgcolor: 'action.hover' }}>
+                      <CheckCircleIcon sx={{ fontSize: 48, color: 'success.main', mb: 1 }} />
+                      <Typography variant="body2" color="text.secondary">
+                        {t('staff.noActivePickups')}
+                      </Typography>
+                    </Paper>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {pickupRequests
+                        .filter(r => r.status === 'pending')
+                        .map((request) => (
+                          <Card key={request.id} elevation={3} sx={{ bgcolor: 'warning.light' }}>
+                            <CardContent>
+                              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                <ChildIcon sx={{ mr: 1, color: 'warning.dark' }} />
+                                <Typography variant="h6" component="div">
+                                  {request.child.firstName} {request.child.lastName}
+                                </Typography>
+                              </Box>
+
+                              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                <strong>{t('pickup.requestedBy')}:</strong> {request.requestedBy.firstName} {request.requestedBy.lastName}
                               </Typography>
-                              <Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                                {new Date(request.requestedAt).toLocaleTimeString()}
+
+                              <Typography variant="body2" color="text.secondary">
+                                <strong>{t('pickup.requestedAt')}:</strong>{' '}
+                                {new Date(request.requestedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </Typography>
-                            </Box>
-                          }
-                        />
-                        <Chip
-                          label={t('pickup.pending')}
-                          color="warning"
-                          size="small"
-                        />
-                      </ListItem>
-                    </React.Fragment>
-                  ))}
-                </List>
-              </Paper>
+
+                              <Chip
+                                label={t('pickup.pending')}
+                                size="small"
+                                color="warning"
+                                sx={{ mt: 1 }}
+                              />
+                            </CardContent>
+
+                            <CardActions sx={{ justifyContent: 'flex-end', px: 2, pb: 2 }}>
+                              <Button
+                                variant="contained"
+                                color="success"
+                                size="small"
+                                startIcon={acknowledging === request.id ? <CircularProgress size={16} color="inherit" /> : <CheckCircleIcon />}
+                                onClick={() => handleAcknowledge(request.id)}
+                                disabled={acknowledging === request.id}
+                              >
+                                {t('staff.acknowledge')}
+                              </Button>
+                            </CardActions>
+                          </Card>
+                        ))}
+                    </Box>
+                  )}
+                </Paper>
+
+                {/* Acknowledged Pickups */}
+                {pickupRequests.filter(r => r.status === 'completed').length > 0 && (
+                  <Paper sx={{ p: 3, mb: 3 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
+                      {t('pickup.acknowledgedPickups')}
+                    </Typography>
+
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {pickupRequests
+                        .filter(r => r.status === 'completed')
+                        .map((request) => (
+                          <Card key={request.id} elevation={1} sx={{ bgcolor: 'success.50' }}>
+                            <CardContent>
+                              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                <CheckCircleIcon sx={{ mr: 1, color: 'success.main' }} />
+                                <Typography variant="h6" component="div">
+                                  {request.child.firstName} {request.child.lastName}
+                                </Typography>
+                              </Box>
+
+                              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                <strong>{t('pickup.requestedBy')}:</strong> {request.requestedBy.firstName} {request.requestedBy.lastName}
+                              </Typography>
+
+                              <Typography variant="body2" color="text.secondary">
+                                <strong>{t('pickup.requestedAt')}:</strong>{' '}
+                                {new Date(request.requestedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </Typography>
+
+                              <Chip
+                                label={t('pickup.completed')}
+                                size="small"
+                                color="success"
+                                sx={{ mt: 1 }}
+                              />
+                            </CardContent>
+                          </Card>
+                        ))}
+                    </Box>
+                  </Paper>
+                )}
+              </>
             )}
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>

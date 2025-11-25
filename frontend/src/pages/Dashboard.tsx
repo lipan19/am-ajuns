@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import NavigationBar from '../components/NavigationBar';
 import TodayActivitiesList from '../components/TodayActivitiesList';
+import StaffDashboard from '../components/StaffDashboard';
 
 const Dashboard: React.FC = () => {
   const { t } = useTranslation();
@@ -46,6 +47,13 @@ const Dashboard: React.FC = () => {
               </Typography>
               <TodayActivitiesList />
             </Box>
+          </Paper>
+        )}
+
+        {/* Staff - Active Pickups */}
+        {user?.roles?.includes('ROLE_STAFF') && (
+          <Paper elevation={2} sx={{ p: 4, mt: 3 }}>
+            <StaffDashboard />
           </Paper>
         )}
       </Container>

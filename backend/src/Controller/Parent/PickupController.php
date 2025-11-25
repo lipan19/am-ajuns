@@ -63,7 +63,7 @@ class PickupController extends AbstractController
                     }
 
                     // Check if pickup already requested today
-                    $hasPickupRequest = $this->pickupRequestRepository->existsForToday($child, $activity);
+                    $pickupRequest = $this->pickupRequestRepository->findTodayByChildAndActivity($child, $activity);
 
                     $result[] = [
                         'child' => [
@@ -80,7 +80,8 @@ class PickupController extends AbstractController
                                 'name' => $activity->getOrganization()->getName(),
                             ],
                         ],
-                        'pickupRequested' => $hasPickupRequest,
+                        'pickupRequested' => $pickupRequest !== null,
+                        'pickupStatus' => $pickupRequest?->getStatus(),
                         'isAvailableNow' => $isWithinPickupTime,
                     ];
                 }

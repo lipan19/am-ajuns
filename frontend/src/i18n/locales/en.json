@@ -63,6 +63,8 @@
     "close": "Close",
     "actions": "Actions",
     "add": "Add",
+    "view": "View",
+    "refresh": "Refresh",
     "generalAdmin": "General Administrator",
     "organizationAdmin": "Organization Administrator",
     "showing": "Showing",
@@ -224,6 +226,7 @@
     "noActivitiesTodayDescription": "Your children don't have any activities scheduled for today",
     "requestPickup": "Request Pickup",
     "requested": "Pickup Requested",
+    "acknowledged": "Acknowledged",
     "pickupRequests": "Pickup Requests",
     "requestedBy": "Requested by",
     "pending": "Pending",
@@ -235,7 +238,20 @@
     "confirmPickupTitle": "Confirm Pickup Request",
     "confirmPickupMessage": "Are you sure you want to request pickup for this child?",
     "confirmRequest": "Confirm",
-    "notYetAvailable": "Not Yet Available"
+    "notYetAvailable": "Not Yet Available",
+    "acknowledgeError": "Failed to acknowledge pickup request",
+    "acknowledgedPickups": "Acknowledged Pickups",
+    "completed": "Completed",
+    "requestedAt": "Requested At"
+  },
+  "staff": {
+    "activePickups": "Active Pickup Requests",
+    "activePickupsDescription": "Monitor and acknowledge pickup requests for your assigned activities",
+    "noActivePickups": "No active pickup requests",
+    "noAssignedActivities": "You are not assigned to any activities",
+    "acknowledge": "Acknowledge",
+    "soundOn": "Sound notifications enabled",
+    "soundOff": "Sound notifications disabled"
   },
   "account": {
     "title": "Account Settings",

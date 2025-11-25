@@ -16,6 +16,7 @@ export interface TodayActivity {
     };
   };
   pickupRequested: boolean;
+  pickupStatus?: 'pending' | 'completed' | null;
   isAvailableNow: boolean;
 }
 
@@ -85,6 +86,13 @@ export const pickupService = {
    */
   async unsubscribe(activityId: string): Promise<void> {
     await api.post(`/staff/activities/${activityId}/pickup/unsubscribe`);
+  },
+
+  /**
+   * Acknowledge/Complete a pickup request (Staff)
+   */
+  async acknowledgeRequest(activityId: string, requestId: string): Promise<void> {
+    await api.post(`/staff/activities/${activityId}/pickup/requests/${requestId}/acknowledge`);
   },
 };
 

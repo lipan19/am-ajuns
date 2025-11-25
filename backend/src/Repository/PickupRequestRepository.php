@@ -49,7 +49,7 @@ class PickupRequestRepository extends ServiceEntityRepository
     public function existsForToday(Child $child, Activity $activity): bool
     {
         $today = new \DateTimeImmutable('today');
-        
+
         $result = $this->createQueryBuilder('pr')
             ->select('COUNT(pr.id)')
             ->where('pr.child = :child')
@@ -62,6 +62,24 @@ class PickupRequestRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
 
         return $result > 0;
+    }
+
+    /**
+     * Find today's pickup request for a child and activity
+     */
+    public function findTodayByChildAndActivity(Child $child, Activity $activity): ?PickupRequest
+    {
+        $today = new \DateTimeImmutable('today');
+
+        return $this->createQueryBuilder('pr')
+            ->where('pr.child = :child')
+            ->andWhere('pr.activity = :activity')
+            ->andWhere('pr.requestDate = :today')
+            ->setParameter('child', $child)
+            ->setParameter('activity', $activity)
+            ->setParameter('today', $today)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     /**

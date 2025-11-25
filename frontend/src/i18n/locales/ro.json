@@ -63,6 +63,8 @@
     "close": "Închide",
     "actions": "Acțiuni",
     "add": "Adaugă",
+    "view": "Vizualizează",
+    "refresh": "Actualizează",
     "generalAdmin": "Administrator General",
     "organizationAdmin": "Administrator Organizație",
     "showing": "Afișare",
@@ -225,6 +227,7 @@
     "noActivitiesTodayDescription": "Copiii dumneavoastră nu au activități programate pentru astăzi",
     "requestPickup": "Solicită Ridicare",
     "requested": "Ridicare Solicitată",
+    "acknowledged": "Confirmat",
     "pickupRequests": "Solicitări de Ridicare",
     "requestedBy": "Solicitat de",
     "pending": "În Așteptare",
@@ -236,7 +239,20 @@
     "confirmPickupTitle": "Confirmă Solicitarea de Ridicare",
     "confirmPickupMessage": "Ești sigur că vrei să soliciți ridicarea pentru acest copil?",
     "confirmRequest": "Confirmă",
-    "notYetAvailable": "Nu Este Încă Disponibil"
+    "notYetAvailable": "Nu Este Încă Disponibil",
+    "acknowledgeError": "Confirmarea solicitării de ridicare a eșuat",
+    "acknowledgedPickups": "Ridicări Confirmate",
+    "completed": "Finalizat",
+    "requestedAt": "Solicitat la"
+  },
+  "staff": {
+    "activePickups": "Solicitări Active de Ridicare",
+    "activePickupsDescription": "Monitorizați și confirmați solicitările de ridicare pentru activitățile tale",
+    "noActivePickups": "Nicio solicitare activă de ridicare",
+    "noAssignedActivities": "Nu ești asistat la nicio activitate",
+    "acknowledge": "Confirmă",
+    "soundOn": "Notificări sonore activate",
+    "soundOff": "Notificări sonore dezactivate"
   },
   "account": {
     "title": "Setări Cont",

@@ -8,6 +8,7 @@ use App\Repository\StaffActivityAssignmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -181,6 +182,81 @@ class PickupController extends AbstractController
             return $this->json([
                 'success' => false,
                 'message' => 'Failed to disable notifications',
+                'error' => $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * Acknowledge/Complete a pickup request
+     */
+    #[Route('/requests/{requestId}/acknowledge', name: 'acknowledge', methods: ['POST'])]
+    public function acknowledgeRequest(string $activityId, string $requestId): JsonResponse
+    {
+        try {
+            if (!Uuid::isValid($activityId) || !Uuid::isValid($requestId)) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid ID',
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            $activity = $this->activityRepository->find($activityId);
+            if (!$activity) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Activity not found',
+                ], Response::HTTP_NOT_FOUND);
+            }
+
+            /** @var \App\Entity\User $user */
+            $user = $this->getUser();
+
+            // Check if staff is assigned to this activity
+            $assignment = $this->staffActivityAssignmentRepository->findOneBy([
+                'activity' => $activity,
+                'staff' => $user,
+            ]);
+
+            if (!$assignment) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'You are not assigned to this activity',
+                ], Response::HTTP_FORBIDDEN);
+            }
+
+            $pickupRequest = $this->pickupRequestRepository->find($requestId);
+            if (!$pickupRequest) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Pickup request not found',
+                ], Response::HTTP_NOT_FOUND);
+            }
+
+            // Verify the request is for this activity
+            if ($pickupRequest->getActivity()->getId()->toRfc4122() !== $activityId) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Pickup request does not belong to this activity',
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            // Mark as completed
+            $pickupRequest->setStatus('completed');
+            $pickupRequest->setCompletedAt(new \DateTimeImmutable());
+            $pickupRequest->setCompletedBy($user);
+
+            $this->entityManager->flush();
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Pickup request acknowledged successfully',
+                'data' => $pickupRequest,
+            ], Response::HTTP_OK, [], ['groups' => ['pickup:read']]);
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Failed to acknowledge pickup request',
                 'error' => $e->getMessage(),
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }

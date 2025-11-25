@@ -150,12 +150,21 @@ const TodayActivitiesList: React.FC = () => {
 
                 <CardActions sx={{ justifyContent: 'flex-end', px: 2, pb: 2 }}>
                   {item.pickupRequested ? (
-                    <Chip
-                      icon={<CheckCircleIcon />}
-                      label={t('pickup.requested')}
-                      color="success"
-                      sx={{ fontWeight: 500 }}
-                    />
+                    item.pickupStatus === 'completed' ? (
+                      <Chip
+                        icon={<CheckCircleIcon />}
+                        label={t('pickup.acknowledged')}
+                        color="success"
+                        sx={{ fontWeight: 500 }}
+                      />
+                    ) : (
+                      <Chip
+                        icon={<CheckCircleIcon />}
+                        label={t('pickup.requested')}
+                        color="warning"
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )
                   ) : !item.isAvailableNow ? (
                     <Button
                       variant="outlined"
