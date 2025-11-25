@@ -19,9 +19,10 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import NavigationBar from '../components/NavigationBar';
+import PickupTimesEditor from '../components/PickupTimesEditor';
 import { activityService } from '../services/activity.service';
 import { organizationService } from '../services/organization.service';
-import type { CreateActivityRequest, UpdateActivityRequest, StaffUser } from '../services/activity.service';
+import type { CreateActivityRequest, UpdateActivityRequest, StaffUser, PickupTime } from '../services/activity.service';
 
 const ActivityForm: React.FC = () => {
   const { t } = useTranslation();
@@ -37,18 +38,21 @@ const ActivityForm: React.FC = () => {
     organizationId: organizationId || '',
     isActive: true,
   });
-  
+
   const [organizationName, setOrganizationName] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+
   // Staff assignment state
   const [staffUsers, setStaffUsers] = useState<StaffUser[]>([]);
   const [selectedStaff, setSelectedStaff] = useState<StaffUser[]>([]);
   const [loadingStaff, setLoadingStaff] = useState(false);
   const [staffSearchTimer, setStaffSearchTimer] = useState<number | null>(null);
+
+  // Pickup times state
+  const [pickupTimes, setPickupTimes] = useState<PickupTime[]>([]);
 
   useEffect(() => {
     if (organizationId) {
@@ -80,7 +84,12 @@ const ActivityForm: React.FC = () => {
         organizationId: organizationId!,
         isActive: activity.isActive,
       });
-      
+
+      // Load pickup times
+      if (activity.pickupTimes) {
+        setPickupTimes(activity.pickupTimes);
+      }
+
       // Load assigned staff
       if (activity.staffAssignments && activity.staffAssignments.length > 0) {
         const assignedStaff: StaffUser[] = activity.staffAssignments.map(assignment => ({
@@ -188,11 +197,16 @@ const ActivityForm: React.FC = () => {
           name: formData.name,
           description: formData.description || undefined,
           location: formData.location || undefined,
+          pickupTimes: pickupTimes.length > 0 ? pickupTimes : null,
           isActive: formData.isActive,
         };
         await activityService.update(organizationId!, id, updateData);
       } else {
-        const createdActivity = await activityService.create(organizationId!, formData);
+        const createData: CreateActivityRequest = {
+          ...formData,
+          pickupTimes: pickupTimes.length > 0 ? pickupTimes : null,
+        };
+        const createdActivity = await activityService.create(organizationId!, createData);
         activityId = createdActivity.id;
       }
 
@@ -344,6 +358,14 @@ const ActivityForm: React.FC = () => {
                 sx={{ mt: 2 }}
               />
 
+              {/* Pickup Times Editor */}
+              <Box sx={{ mt: 4 }}>
+                <PickupTimesEditor
+                  pickupTimes={pickupTimes}
+                  onChange={setPickupTimes}
+                />
+              </Box>
+
               <FormControlLabel
                 control={
                   <Switch
@@ -353,7 +375,7 @@ const ActivityForm: React.FC = () => {
                   />
                 }
                 label={t('activities.form.isActive')}
-                sx={{ mt: 2 }}
+                sx={{ mt: 3 }}
               />
 
               <Box sx={{ display: 'flex', gap: 2, mt: 4 }}>

@@ -68,7 +68,16 @@
     "showing": "Showing",
     "of": "of",
     "noResults": "No results found",
-    "years": "years"
+    "years": "years",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -83,6 +92,7 @@
   },
   "activities": {
     "title": "Activities",
+    "activity": "Activity",
     "activities": "activities",
     "addActivity": "Add Activity",
     "editActivity": "Edit Activity",
@@ -131,10 +141,20 @@
       "descriptionHelperText": "Provide a description of the activity (optional)",
       "locationHelperText": "Where does the activity take place? (optional)",
       "staffHelperText": "Search and select staff members to assign to this activity"
+    },
+    "pickupTimes": {
+      "title": "Pickup Times",
+      "add": "Add Pickup Time",
+      "empty": "No pickup times configured. Click 'Add Pickup Time' to set when parents can pick up their children.",
+      "dayOfWeek": "Day of Week",
+      "startTime": "Start Time",
+      "endTime": "End Time",
+      "description": "Configure the days and times when parents can pick up their children from this activity. The activity will only appear in active pickup lists during these times."
     }
   },
   "children": {
     "title": "My Children",
+    "child": "Child",
     "children": "children",
     "manageYourChildren": "Manage your children and their activities",
     "addChild": "Add Child",
@@ -143,9 +163,9 @@
     "noChildren": "No children found",
     "firstName": "First Name",
     "lastName": "Last Name",
-    "age": "Age",
     "familyMembers": "Family Members",
     "activities": "Activities",
+    "noActivities": "No activities",
     "deleteConfirmTitle": "Delete Child?",
     "deleteConfirmMessage": "Are you sure you want to delete this child? This action cannot be undone.",
     "deleteSuccess": "Child deleted successfully",
@@ -211,7 +231,11 @@
     "notificationsOff": "Notifications OFF",
     "loadError": "Failed to load activities",
     "requestError": "Failed to request pickup",
-    "notificationToggleError": "Failed to toggle notifications"
+    "notificationToggleError": "Failed to toggle notifications",
+    "confirmPickupTitle": "Confirm Pickup Request",
+    "confirmPickupMessage": "Are you sure you want to request pickup for this child?",
+    "confirmRequest": "Confirm",
+    "notYetAvailable": "Not Yet Available"
   },
   "account": {
     "title": "Account Settings",

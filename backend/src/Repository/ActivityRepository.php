@@ -126,5 +126,32 @@ class ActivityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Find activities that are within their pickup time windows
+     * Filters activities based on their pickupTimes configuration (day of week and time ranges)
+     *
+     * @param \DateTimeImmutable|null $dateTime The datetime to check (defaults to now)
+     * @return Activity[]
+     */
+    public function findActivitiesWithinPickupTime(?\DateTimeImmutable $dateTime = null): array
+    {
+        if ($dateTime === null) {
+            $dateTime = new \DateTimeImmutable();
+        }
+
+        // Get all active activities with pickup times configured
+        $activities = $this->createQueryBuilder('a')
+            ->where('a.isActive = :active')
+            ->andWhere('a.pickupTimes IS NOT NULL')
+            ->setParameter('active', true)
+            ->getQuery()
+            ->getResult();
+
+        // Filter in PHP since JSON querying is complex and not portable
+        return array_filter($activities, function (Activity $activity) use ($dateTime) {
+            return $activity->isWithinPickupTime($dateTime);
+        });
+    }
 }
 

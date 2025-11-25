@@ -17,11 +17,11 @@ class Activity
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
-    #[Groups(['activity:read'])]
+    #[Groups(['activity:read', 'child:read', 'pickup:read'])]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['activity:read', 'activity:write'])]
+    #[Groups(['activity:read', 'activity:write', 'child:read', 'pickup:read'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -48,6 +48,10 @@ class Activity
     #[ORM\Column(type: Types::JSON, nullable: true)]
     #[Groups(['activity:read', 'activity:write'])]
     private ?array $schedule = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    #[Groups(['activity:read', 'activity:write'])]
+    private ?array $pickupTimes = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
     #[Groups(['activity:read', 'activity:write'])]
@@ -203,6 +207,18 @@ class Activity
         return $this;
     }
 
+    public function getPickupTimes(): ?array
+    {
+        return $this->pickupTimes;
+    }
+
+    public function setPickupTimes(?array $pickupTimes): static
+    {
+        $this->pickupTimes = $pickupTimes;
+
+        return $this;
+    }
+
     public function isActive(): bool
     {
         return $this->isActive;
@@ -223,6 +239,77 @@ class Activity
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    /**
+     * Check if the activity is currently within pickup time
+     * Pickup times format: [
+     *   {
+     *     "dayOfWeek": 1, // 1=Monday, 7=Sunday
+     *     "startTime": "15:00",
+     *     "endTime": "18:00"
+     *   }
+     * ]
+     */
+    public function isWithinPickupTime(?\DateTimeImmutable $dateTime = null): bool
+    {
+        if ($dateTime === null) {
+            $dateTime = new \DateTimeImmutable();
+        }
+
+        if (empty($this->pickupTimes)) {
+            return false;
+        }
+
+        $currentDayOfWeek = (int) $dateTime->format('N'); // 1 (Monday) through 7 (Sunday)
+        $currentTime = $dateTime->format('H:i');
+
+        foreach ($this->pickupTimes as $pickupTime) {
+            if (!isset($pickupTime['dayOfWeek'], $pickupTime['startTime'], $pickupTime['endTime'])) {
+                continue;
+            }
+
+            if ((int) $pickupTime['dayOfWeek'] === $currentDayOfWeek) {
+                if ($currentTime >= $pickupTime['startTime'] && $currentTime <= $pickupTime['endTime']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if the activity has a pickup time today that hasn't started yet
+     * Returns true if there's a pickup time slot today and current time is before the start time
+     */
+    public function hasUpcomingPickupTimeToday(?\DateTimeImmutable $dateTime = null): bool
+    {
+        if ($dateTime === null) {
+            $dateTime = new \DateTimeImmutable();
+        }
+
+        if (empty($this->pickupTimes)) {
+            return false;
+        }
+
+        $currentDayOfWeek = (int) $dateTime->format('N'); // 1 (Monday) through 7 (Sunday)
+        $currentTime = $dateTime->format('H:i');
+
+        foreach ($this->pickupTimes as $pickupTime) {
+            if (!isset($pickupTime['dayOfWeek'], $pickupTime['startTime'], $pickupTime['endTime'])) {
+                continue;
+            }
+
+            if ((int) $pickupTime['dayOfWeek'] === $currentDayOfWeek) {
+                // Check if the current time is before the start time
+                if ($currentTime < $pickupTime['startTime']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
 

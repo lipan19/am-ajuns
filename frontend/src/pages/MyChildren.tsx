@@ -17,15 +17,14 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-  Chip,
 } from '@mui/material';
 import {
   Add as AddIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  Cake as CakeIcon,
   People as PeopleIcon,
   LocalActivity as ActivityIcon,
+  Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import NavigationBar from '../components/NavigationBar';
@@ -61,17 +60,6 @@ const MyChildren: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const calculateAge = (dateOfBirth: string): number => {
-    const today = new Date();
-    const birthDate = new Date(dateOfBirth);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
   };
 
   const handleAdd = () => {
@@ -162,37 +150,48 @@ const MyChildren: React.FC = () => {
                     <Typography variant="h5" component="div" gutterBottom>
                       {child.firstName} {child.lastName}
                     </Typography>
-                    
-                    <Box sx={{ display: 'flex', alignItems: 'center', mt: 2, mb: 1 }}>
-                      <CakeIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
-                      <Typography variant="body2" color="text.secondary">
-                        {t('children.age')}: {calculateAge(child.dateOfBirth)} {t('common.years', { count: calculateAge(child.dateOfBirth) })}
-                      </Typography>
-                    </Box>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mt: 2, mb: 1 }}>
                       <PeopleIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
                       <Typography variant="body2" color="text.secondary">
                         {child.familyMembers.length} {t('children.familyMembers').toLowerCase()}
                       </Typography>
                     </Box>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  { (!child.activities || child.activities.length === 0 ) && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                       <ActivityIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
                       <Typography variant="body2" color="text.secondary">
-                        {child.activities.length} {t('children.activities').toLowerCase()}
+                           {t('children.noActivities')}
                       </Typography>
-                    </Box>
+                    </Box> )}
 
                     {child.activities && child.activities.length > 0 && (
-                      <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         {child.activities.map((activity) => (
-                          <Chip
+                          <Box
                             key={activity.id}
-                            label={activity.name}
-                            size="small"
-                            variant="outlined"
-                          />
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              p: 1,
+                              bgcolor: 'action.hover',
+                              borderRadius: 1,
+                            }}
+                          >
+                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                              {activity.name}
+                            </Typography>
+                            <IconButton
+                              size="small"
+                              onClick={() => navigate(`/activities/${activity.id}/view`)}
+                              aria-label="view activity"
+                              color="primary"
+                            >
+                              <VisibilityIcon fontSize="small" />
+                            </IconButton>
+                          </Box>
                         ))}
                       </Box>
                     )}

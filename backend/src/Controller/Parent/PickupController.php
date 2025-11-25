@@ -45,12 +45,26 @@ class PickupController extends AbstractController
             $children = $this->childRepository->findByFamilyMember($user);
 
             $result = [];
-            
+            $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Bucharest'));
+
             foreach ($children as $child) {
                 foreach ($child->getActivities() as $activity) {
+                    // Skip activities that are not active
+                    if (!$activity->isActive()) {
+                        continue;
+                    }
+
+                    $isWithinPickupTime = $activity->isWithinPickupTime($now);
+                    $hasUpcomingPickupTime = $activity->hasUpcomingPickupTimeToday($now);
+
+                    // Skip activities that don't have pickup time today (neither current nor upcoming)
+                    if (!$isWithinPickupTime && !$hasUpcomingPickupTime) {
+                        continue;
+                    }
+
                     // Check if pickup already requested today
                     $hasPickupRequest = $this->pickupRequestRepository->existsForToday($child, $activity);
-                    
+
                     $result[] = [
                         'child' => [
                             'id' => $child->getId()->toRfc4122(),
@@ -67,6 +81,7 @@ class PickupController extends AbstractController
                             ],
                         ],
                         'pickupRequested' => $hasPickupRequest,
+                        'isAvailableNow' => $isWithinPickupTime,
                     ];
                 }
             }

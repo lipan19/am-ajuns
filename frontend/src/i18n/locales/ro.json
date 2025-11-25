@@ -68,7 +68,16 @@
     "showing": "Afișare",
     "of": "din",
     "noResults": "Nu s-au găsit rezultate",
-    "years": "ani"
+    "years": "ani",
+    "days": {
+      "monday": "Luni",
+      "tuesday": "Marți",
+      "wednesday": "Miercuri",
+      "thursday": "Joi",
+      "friday": "Vineri",
+      "saturday": "Sâmbătă",
+      "sunday": "Duminică"
+    }
   },
   "nav": {
     "dashboard": "Tablou de Bord",
@@ -83,6 +92,7 @@
   },
   "activities": {
     "title": "Activități",
+    "activity": "Activitate",
     "activities": "activități",
     "addActivity": "Adaugă Activitate",
     "editActivity": "Editează Activitate",
@@ -131,10 +141,20 @@
       "descriptionHelperText": "Oferă o descriere a activității (opțional)",
       "locationHelperText": "Unde are loc activitatea? (opțional)",
       "staffHelperText": "Caută și selectează membrii personalului pentru a-i asigna la această activitate"
+    },
+    "pickupTimes": {
+      "title": "Orele de Ridicare",
+      "add": "Adaugă Oră de Ridicare",
+      "empty": "Nu sunt configurate ore de ridicare. Apasă 'Adaugă Oră de Ridicare' pentru a seta când părinții pot ridica copiii.",
+      "dayOfWeek": "Ziua Săptămânii",
+      "startTime": "Ora de Început",
+      "endTime": "Ora de Sfârșit",
+      "description": "Configurează zilele și orele când părinții pot ridica copiii de la această activitate. Activitatea va apărea doar în listele de ridicare active în aceste intervale."
     }
   },
   "children": {
     "title": "Copiii Mei",
+    "child": "Copil",
     "children": "copii",
     "manageYourChildren": "Gestionați copiii dumneavoastră și activitățile lor",
     "todayActivities": "Activitățile de Astăzi",
@@ -144,9 +164,9 @@
     "noChildren": "Nu au fost găsiți copii",
     "firstName": "Prenume",
     "lastName": "Nume",
-    "age": "Vârstă",
     "familyMembers": "Membri Familie",
     "activities": "Activități",
+    "noActivities": "Fără activități",
     "deleteConfirmTitle": "Ștergi Copilul?",
     "deleteConfirmMessage": "Ești sigur că vrei să ștergi acest copil? Această acțiune nu poate fi anulată.",
     "deleteSuccess": "Copil șters cu succes",
@@ -212,7 +232,11 @@
     "notificationsOff": "Notificări DEZACTIVATE",
     "loadError": "Încărcarea activităților a eșuat",
     "requestError": "Solicitarea de ridicare a eșuat",
-    "notificationToggleError": "Comutarea notificărilor a eșuat"
+    "notificationToggleError": "Comutarea notificărilor a eșuat",
+    "confirmPickupTitle": "Confirmă Solicitarea de Ridicare",
+    "confirmPickupMessage": "Ești sigur că vrei să soliciți ridicarea pentru acest copil?",
+    "confirmRequest": "Confirmă",
+    "notYetAvailable": "Nu Este Încă Disponibil"
   },
   "account": {
     "title": "Setări Cont",

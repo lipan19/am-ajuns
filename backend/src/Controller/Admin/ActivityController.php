@@ -199,6 +199,7 @@ class ActivityController extends AbstractController
             $activity->setLocation($createRequest->location);
             $activity->setOrganization($organization);
             $activity->setSchedule($createRequest->schedule);
+            $activity->setPickupTimes($createRequest->pickupTimes);
             $activity->setIsActive($createRequest->isActive);
 
             $this->activityRepository->save($activity, true);
@@ -285,6 +286,9 @@ class ActivityController extends AbstractController
             }
             if ($updateRequest->schedule !== null) {
                 $activity->setSchedule($updateRequest->schedule);
+            }
+            if ($updateRequest->pickupTimes !== null) {
+                $activity->setPickupTimes($updateRequest->pickupTimes);
             }
             if ($updateRequest->isActive !== null) {
                 $activity->setIsActive($updateRequest->isActive);

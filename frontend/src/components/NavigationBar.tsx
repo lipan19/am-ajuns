@@ -21,7 +21,6 @@ import {
   Business as BusinessIcon,
   LocalActivity as ActivityIcon,
   ChildCare as ChildIcon,
-  Today as TodayIcon,
   AccountCircle as AccountIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -119,17 +118,6 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         {isParent && (
           <>
             <Divider sx={{ my: 1 }} />
-            <ListItem disablePadding>
-              <ListItemButton onClick={() => handleNavigate('/parent/today-activities')}>
-                <ListItemIcon>
-                  <TodayIcon />
-                </ListItemIcon>
-                <ListItemText
-                  primary={t('pickup.todayActivities')}
-                  secondary={t('nav.parent')}
-                />
-              </ListItemButton>
-            </ListItem>
             <ListItem disablePadding>
               <ListItemButton onClick={() => handleNavigate('/parent/children')}>
                 <ListItemIcon>

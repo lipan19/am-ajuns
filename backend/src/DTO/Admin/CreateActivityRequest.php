@@ -21,6 +21,8 @@ class CreateActivityRequest
 
     public ?array $schedule = null;
 
+    public ?array $pickupTimes = null;
+
     public bool $isActive = true;
 }
 

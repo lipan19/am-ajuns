@@ -20,6 +20,12 @@ export interface StaffAssignment {
   };
 }
 
+export interface PickupTime {
+  dayOfWeek: number; // 1=Monday, 7=Sunday
+  startTime: string; // HH:mm format
+  endTime: string; // HH:mm format
+}
+
 export interface Activity {
   id: string;
   name: string;
@@ -31,6 +37,7 @@ export interface Activity {
   };
   staffAssignments?: StaffAssignment[];
   schedule?: Record<string, unknown> | null; // JSON field
+  pickupTimes?: PickupTime[] | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -42,6 +49,7 @@ export interface CreateActivityRequest {
   location?: string;
   organizationId: string;
   schedule?: Record<string, unknown> | null;
+  pickupTimes?: PickupTime[] | null;
   isActive?: boolean;
 }
 
@@ -50,6 +58,7 @@ export interface UpdateActivityRequest {
   description?: string;
   location?: string;
   schedule?: Record<string, unknown> | null;
+  pickupTimes?: PickupTime[] | null;
   isActive?: boolean;
 }
 

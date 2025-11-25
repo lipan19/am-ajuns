@@ -16,6 +16,7 @@ export interface TodayActivity {
     };
   };
   pickupRequested: boolean;
+  isAvailableNow: boolean;
 }
 
 export interface PickupRequest {

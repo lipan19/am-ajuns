@@ -19,7 +19,6 @@ import MyChildren from './pages/MyChildren';
 import ChildForm from './pages/ChildForm';
 import ActivityView from './pages/ActivityView';
 import MyActivities from './pages/MyActivities';
-import TodayActivities from './pages/TodayActivities';
 import theme from './theme';
 import './i18n/config';
 
@@ -137,14 +136,6 @@ function App() {
               element={
                 <ProtectedRoute roles={['ROLE_STAFF']}>
                   <MyActivities />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/parent/today-activities"
-              element={
-                <ProtectedRoute roles={['ROLE_PARENT']}>
-                  <TodayActivities />
                 </ProtectedRoute>
               }
             />
